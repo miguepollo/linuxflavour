@@ -1,0 +1,12 @@
+[Unit]
+Description=Run the host flavour test and power off
+ConditionKernelCommandLine=flavour.test
+After=systemd-networkd.service
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/flavour-test-boot
+SuccessAction=poweroff-force
+
+[Install]
+WantedBy=multi-user.target

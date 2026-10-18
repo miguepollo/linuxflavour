@@ -1,0 +1,10 @@
+id = "ssh"
+name = "OpenSSH server"
+description = "Remote login with sshd. Off unless you enable it."
+category = "system"
+packages = ["openssh-server"]
+units = ["ssh.service"]
+system_users = ["sshd"]
+depends = []
+conflicts = []
+ram_kib = 0

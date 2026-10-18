@@ -1,0 +1,10 @@
+id = "dbus"
+name = "D-Bus"
+description = "System message bus. Required by some services."
+category = "system"
+packages = ["dbus"]
+units = ["dbus.socket", "dbus.service"]
+system_users = ["messagebus"]
+depends = []
+conflicts = []
+ram_kib = 0

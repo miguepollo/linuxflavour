@@ -1,0 +1,20 @@
+id = "browsers"
+name = "Browsers"
+description = "Web browsers packaged by Debian."
+category = "browsers"
+
+[[apps]]
+id = "links"
+name = "Links"
+description = "Text-mode web browser."
+packages = ["links"]
+depends = []
+ram_kib = 0
+
+[[apps]]
+id = "w3m"
+name = "w3m"
+description = "Text-mode web browser."
+packages = ["w3m"]
+depends = []
+ram_kib = 0

@@ -1,0 +1,10 @@
+id = "timesync"
+name = "Time synchronization"
+description = "Set the clock with systemd-timesyncd."
+category = "system"
+packages = ["systemd-timesyncd"]
+units = ["systemd-timesyncd.service"]
+system_users = ["systemd-timesync"]
+depends = []
+conflicts = []
+ram_kib = 0

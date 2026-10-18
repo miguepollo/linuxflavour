@@ -1,0 +1,10 @@
+id = "audio"
+name = "ALSA"
+description = "ALSA sound. It can be removed completely."
+category = "system"
+packages = ["alsa-utils"]
+units = ["alsa-state.service"]
+system_users = []
+depends = []
+conflicts = []
+ram_kib = 0

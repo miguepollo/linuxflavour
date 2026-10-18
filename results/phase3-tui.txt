@@ -1,0 +1,7 @@
+TUI RAM while open
+Metric: MemTotal - MemAvailable, one sample in the reference VM.
+Idle at that moment: 86928 KiB
+With the TUI open on the Links detail: 92576 KiB
+Delta: 5648 KiB (5.5 MiB)
+
+The idle figure in this boot is not the settled headless median. The delta is the cost of the TUI while it is open. It does not stay resident after the program exits.

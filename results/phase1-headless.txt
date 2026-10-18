@@ -1,0 +1,32 @@
+Phase 1 headless idle RAM
+Metric: MemTotal - MemAvailable, 60s after the sample service starts, median of boots.
+Boots: 5
+Samples KiB: 75380, 77660, 76664, 77468, 77176
+Median: 77176 KiB (75.4 MiB)
+Min: 75380 KiB (73.6 MiB)
+Max: 77660 KiB (75.8 MiB)
+Headless target: 30720 KiB (30.0 MiB)
+Target met: no
+Debian: 13.7
+Kernel: 6.12.107+deb13-amd64
+SwapTotal on median boot: 0 KiB
+Userspace PSS excluding the sampler: 19638 KiB (19.2 MiB)
+iwd running: no (reference VM has no wifi device)
+The official figure includes kernel memory. Userspace PSS is much smaller.
+The 30 MiB headless target is not met on linux-image-amd64.
+journald is masked. The previous median, with journald running, was 77.4 MiB.
+Userspace no longer includes systemd-journal.
+
+Largest userspace processes on the boot closest to the median (PSS KiB, RSS KiB, name):
+      8146     13724  systemd  pid=1
+      5718     11512  systemd-network  pid=300
+      4782      9620  systemd-udevd  pid=287
+       992      2644  agetty  pid=510
+       663      2172  sort  pid=532
+       389      1816  flavour-sample  pid=518
+       309      1264  flavour-sample  pid=531
+
+Running services on that boot:
+  getty@tty1.service       loaded active running Getty on tty1
+  systemd-networkd.service loaded active running Network Configuration
+  systemd-udevd.service    loaded active running Rule-based Manager for Device Events and Files

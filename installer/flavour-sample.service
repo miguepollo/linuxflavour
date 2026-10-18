@@ -1,0 +1,15 @@
+[Unit]
+Description=Sample idle RAM and power off
+After=systemd-networkd.service
+After=iwd.service
+ConditionPathExists=/etc/flavour/sample-on-boot
+ConditionKernelCommandLine=!flavour.test
+
+[Service]
+Type=oneshot
+ExecStartPre=/bin/sleep __SETTLE_SECONDS__
+ExecStart=/usr/local/sbin/flavour-sample
+SuccessAction=poweroff-force
+
+[Install]
+WantedBy=multi-user.target

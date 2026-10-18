@@ -1,0 +1,9 @@
+# Extra packages installed on top of the Debian base system.
+# The kernel is selected separately (KERNEL_PACKAGE).
+# Recommends are not installed.
+ca-certificates
+iwd
+wireless-regdb
+firmware-linux-free
+firmware-misc-nonfree
+linux-image-cloud-amd64
