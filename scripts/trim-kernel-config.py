@@ -13,8 +13,10 @@ Further locks keep resident RAM down on the running system, not only the
 image size. Transparent hugepages, compaction, KSM, PSI, ftrace, kprobes,
 and the extra cgroup controllers are off. The tick is idle, not full nohz.
 The kernel is built with -Os, with the guess unwinder instead of ORC or
-frame pointers, and debugfs cannot be mounted. NVMe, FUSE, and virtio-fs
+frame pointers, and debugfs is not built. NVMe, FUSE, and virtio-fs
 are modules so they stay out of RAM until something opens them.
+Xen guest support, hibernation, 32-bit emulation, kexec, IMA, and the
+LSMs are left out of the image. Perf stays, because x86 always selects it.
 """
 
 from __future__ import annotations
@@ -102,7 +104,7 @@ OVERRIDES = {
     "CONFIG_DYNAMIC_DEBUG_CORE": "n",
     "CONFIG_DEBUG_FS_ALLOW_ALL": "n",
     "CONFIG_DEBUG_FS_ALLOW_NONE": "n",
-    "CONFIG_DEBUG_FS_DISALLOW_MOUNT": "y",
+    "CONFIG_DEBUG_FS_DISALLOW_MOUNT": "n",
     "CONFIG_SCHED_DEBUG": "n",
     "CONFIG_SCHEDSTATS": "n",
     "CONFIG_TASK_XACCT": "n",
@@ -158,6 +160,55 @@ OVERRIDES = {
     "CONFIG_LOG_CPU_MAX_BUF_SHIFT": "0",
     "CONFIG_SERIAL_8250_NR_UARTS": "4",
     "CONFIG_SERIAL_8250_RUNTIME_UARTS": "4",
+    # Built into vmlinux, so they occupy RAM on every boot. KVM and Hyper-V
+    # guests stay. Xen PV cannot be a module. 32-bit binaries are not a target.
+    "CONFIG_XEN": "n",
+    "CONFIG_XEN_PV": "n",
+    "CONFIG_XEN_PVH": "n",
+    "CONFIG_XEN_PVHVM": "n",
+    "CONFIG_HIBERNATION": "n",
+    "CONFIG_IA32_EMULATION": "n",
+    "CONFIG_KEXEC": "n",
+    "CONFIG_KEXEC_FILE": "n",
+    "CONFIG_CRASH_DUMP": "n",
+    "CONFIG_KEXEC_CORE": "n",
+    "CONFIG_MPTCP": "n",
+    "CONFIG_AUDIT": "n",
+    "CONFIG_AUDITSYSCALL": "n",
+    "CONFIG_KALLSYMS": "n",
+    "CONFIG_KALLSYMS_ABSOLUTE_PERCPU": "n",
+    "CONFIG_PROFILING": "n",
+    "CONFIG_X86_KERNEL_IBT": "n",
+    "CONFIG_MODULE_SIG": "n",
+    "CONFIG_MODULE_SIG_ALL": "n",
+    "CONFIG_MODULE_SIG_FORMAT": "n",
+    "CONFIG_PSTORE": "n",
+    "CONFIG_ACPI_APEI": "n",
+    "CONFIG_CHECKPOINT_RESTORE": "n",
+    "CONFIG_MD": "n",
+    "CONFIG_ACPI_EC_DEBUGFS": "n",
+    "CONFIG_DEBUG_LIST": "n",
+    "CONFIG_SUNRPC_DEBUG": "n",
+    "CONFIG_NOTIFIER_ERROR_INJECTION": "n",
+    "CONFIG_DEBUG_FS": "n",
+    "CONFIG_FONT_8x8": "n",
+    "CONFIG_FONT_TER16x32": "n",
+    "CONFIG_FRAMEBUFFER_CONSOLE_ROTATION": "n",
+    # IMA keeps a measurement list. AppArmor forces audit on, and lockdown
+    # forces module signatures. None of those LSMs are part of the base.
+    "CONFIG_IMA": "n",
+    "CONFIG_IMA_APPRAISE": "n",
+    "CONFIG_EVM": "n",
+    "CONFIG_INTEGRITY": "n",
+    "CONFIG_SECURITY_SELINUX": "n",
+    "CONFIG_SECURITY_SMACK": "n",
+    "CONFIG_SECURITY_TOMOYO": "n",
+    "CONFIG_SECURITY_IPE": "n",
+    "CONFIG_SECURITY_APPARMOR": "n",
+    "CONFIG_SECURITY_LOCKDOWN_LSM": "n",
+    "CONFIG_SECURITY_LOCKDOWN_LSM_EARLY": "n",
+    "CONFIG_DEFAULT_SECURITY_APPARMOR": "n",
+    "CONFIG_DEFAULT_SECURITY_DAC": "y",
 }
 
 
