@@ -17,7 +17,7 @@ timeout 5400 "$(qemu_system)" \
     "${QEMU_ARGS[@]}" \
     -kernel "$BUILD/boot/vmlinuz-6.12.107+deb13-amd64" \
     -initrd "$BUILD/boot/initrd.img-6.12.107+deb13-amd64" \
-    -append "root=UUID=df71a2fd-dd17-49ab-8e2a-67e1c1cd1f4d ro console=ttyS0,115200 mitigations=off flavour.test" \
+    -append "root=UUID=df71a2fd-dd17-49ab-8e2a-67e1c1cd1f4d ro console=ttyS0,115200 ${IDLE_KERNEL_ARGS} flavour.test" \
     -fsdev "local,security_model=none,id=host,path=$BUILD/share" \
     -device virtio-9p-pci,fsdev=host,mount_tag=host
 status=$?
