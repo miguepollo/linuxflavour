@@ -125,11 +125,15 @@ func runTUI(args []string) error {
 	if err != nil {
 		return err
 	}
+	if err := applyMeasuredCatalog(catalog); err != nil {
+		return err
+	}
 	state, err := modules.LoadState(*statePath)
 	if err != nil {
 		return err
 	}
 	model := tui.New(catalog, &state, *statePath, modules.ExecHost{}, packageInstalled)
+	model.CatalogPath = catalogFilePath()
 	if *keys != "" {
 		updated, err := tui.RunScript(model, strings.ReplaceAll(*keys, ",", "\n"))
 		if err != nil {
@@ -140,6 +144,34 @@ func runTUI(args []string) error {
 	}
 	_, err = tea.NewProgram(model).Run()
 	return err
+}
+
+func catalogFilePath() string {
+	if path := os.Getenv("FLAVOUR_CATALOG"); path != "" {
+		return path
+	}
+	for _, candidate := range []string{
+		"catalog/catalog.json",
+		"results/catalog.json",
+		"/var/lib/flavour/catalog.json",
+		"/usr/share/flavour/catalog.json",
+	} {
+		if _, err := os.Stat(candidate); err == nil {
+			return candidate
+		}
+	}
+	return ""
+}
+
+func applyMeasuredCatalog(catalog map[string]modules.Module) error {
+	path := catalogFilePath()
+	if path == "" {
+		return nil
+	}
+	if _, err := os.Stat(path); err != nil {
+		return nil
+	}
+	return modules.ApplyCatalogFile(catalog, path)
 }
 
 func packageInstalled(pkg string) bool {

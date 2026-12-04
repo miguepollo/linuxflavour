@@ -1,0 +1,7 @@
+Linux flavour
+
+Log in as root. The password is flavour.
+
+After login, run startx. In the terminal that opens, run flavour.
+Open an app with Enter, press i to install it, then t to measure its RAM.
+

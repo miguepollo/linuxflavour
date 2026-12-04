@@ -1,0 +1,2 @@
+# Extra packages for the headless profile, on top of installer/packages.list.
+# The headless profile is the reference base and adds nothing here.

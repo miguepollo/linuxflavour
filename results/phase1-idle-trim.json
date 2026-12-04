@@ -1,0 +1,83 @@
+{
+  "metric": "MemTotal-MemAvailable",
+  "unit": "KiB",
+  "samples": [
+    66484,
+    65872,
+    67776,
+    65368,
+    64768
+  ],
+  "median_kib": 65872,
+  "target_kib": 30720,
+  "target_met": false,
+  "debian_version": "13.7",
+  "kernel": "6.12.107-flavour",
+  "swap_total_kb": 0,
+  "top_processes": [
+    {
+      "pid": 1,
+      "pss_kb": 11573,
+      "rss_kb": 13472,
+      "name": "systemd"
+    },
+    {
+      "pid": 519,
+      "pss_kb": 2245,
+      "rss_kb": 4228,
+      "name": "dhcpcd"
+    },
+    {
+      "pid": 520,
+      "pss_kb": 1145,
+      "rss_kb": 3604,
+      "name": "dhcpcd"
+    },
+    {
+      "pid": 538,
+      "pss_kb": 1066,
+      "rss_kb": 2848,
+      "name": "agetty"
+    },
+    {
+      "pid": 576,
+      "pss_kb": 624,
+      "rss_kb": 2204,
+      "name": "sort"
+    },
+    {
+      "pid": 539,
+      "pss_kb": 602,
+      "rss_kb": 2408,
+      "name": "dhcpcd"
+    },
+    {
+      "pid": 521,
+      "pss_kb": 542,
+      "rss_kb": 2184,
+      "name": "dhcpcd"
+    },
+    {
+      "pid": 522,
+      "pss_kb": 464,
+      "rss_kb": 2060,
+      "name": "dhcpcd"
+    },
+    {
+      "pid": 562,
+      "pss_kb": 368,
+      "rss_kb": 1900,
+      "name": "flavour-sample"
+    },
+    {
+      "pid": 575,
+      "pss_kb": 281,
+      "rss_kb": 1348,
+      "name": "flavour-sample"
+    }
+  ],
+  "services": [
+    "dhcpcd.service     loaded active running DHCP Client Daemon on all interfaces",
+    "getty@tty1.service loaded active running Getty on tty1"
+  ]
+}

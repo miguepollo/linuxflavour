@@ -1,0 +1,15 @@
+# Light profile: minimal window manager plus a panel, file manager, and terminal.
+xserver-xorg-core
+xserver-xorg-input-libinput
+xserver-xorg-video-fbdev
+xserver-xorg-video-vesa
+xinit
+twm
+xterm
+x11-xserver-utils
+# twm's default menu font is Adobe Helvetica from the 100dpi set.
+# xterm's default font is "fixed", from xfonts-base.
+xfonts-base
+xfonts-100dpi
+lxpanel
+pcmanfm

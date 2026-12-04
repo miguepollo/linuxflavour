@@ -1,6 +1,6 @@
 [Unit]
 Description=Sample idle RAM and power off
-After=systemd-networkd.service
+After=dhcpcd.service
 After=iwd.service
 ConditionPathExists=/etc/flavour/sample-on-boot
 ConditionKernelCommandLine=!flavour.test

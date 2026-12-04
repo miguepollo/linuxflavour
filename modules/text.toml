@@ -1,0 +1,139 @@
+id = "text"
+name = "Text and files"
+description = "Editors and file managers packaged by Debian."
+category = "text"
+
+[[apps]]
+id = "mc"
+name = "Midnight Commander"
+description = "Text-mode file manager."
+packages = ["mc"]
+depends = []
+command = "mc -a"
+ram_kib = 0
+
+[[apps]]
+id = "vim"
+name = "Vim"
+description = "Text editor."
+packages = ["vim"]
+depends = []
+command = "vim"
+ram_kib = 0
+
+[[apps]]
+id = "nano"
+name = "nano"
+description = "Text editor."
+packages = ["nano"]
+depends = []
+command = "nano"
+ram_kib = 0
+
+[[apps]]
+id = "joe"
+name = "joe"
+description = "Text editor."
+packages = ["joe"]
+depends = []
+command = "joe"
+ram_kib = 0
+
+[[apps]]
+id = "nnn"
+name = "nnn"
+description = "Text-mode file manager."
+packages = ["nnn"]
+depends = []
+command = "nnn"
+ram_kib = 0
+
+[[apps]]
+id = "ranger"
+name = "ranger"
+description = "Text-mode file manager."
+packages = ["ranger"]
+depends = []
+command = "ranger"
+ram_kib = 0
+
+[[apps]]
+id = "neovim"
+name = "Neovim"
+description = "Text editor."
+packages = ["neovim"]
+depends = []
+command = "nvim"
+ram_kib = 0
+
+[[apps]]
+id = "micro"
+name = "micro"
+description = "Text editor."
+packages = ["micro"]
+depends = []
+command = "micro"
+ram_kib = 0
+
+[[apps]]
+id = "emacs"
+name = "Emacs"
+description = "Text editor without a graphical toolkit."
+packages = ["emacs-nox"]
+depends = []
+command = "emacs"
+ram_kib = 0
+
+[[apps]]
+id = "st"
+name = "st"
+description = "Suckless terminal for X."
+packages = ["stterm"]
+depends = ["x11"]
+command = "st"
+ram_kib = 0
+
+[[apps]]
+id = "foot"
+name = "Foot"
+description = "Terminal for Wayland."
+packages = ["foot"]
+depends = ["logind"]
+command = "foot"
+ram_kib = 0
+
+[[apps]]
+id = "geany"
+name = "Geany"
+description = "Graphical text editor."
+packages = ["geany"]
+depends = ["x11"]
+command = "geany"
+ram_kib = 0
+
+[[apps]]
+id = "mousepad"
+name = "Mousepad"
+description = "Graphical text editor."
+packages = ["mousepad"]
+depends = ["x11"]
+command = "mousepad"
+ram_kib = 0
+
+[[apps]]
+id = "thunar"
+name = "Thunar"
+description = "Graphical file manager."
+packages = ["thunar"]
+depends = ["x11"]
+command = "thunar"
+ram_kib = 0
+
+[[apps]]
+id = "kate"
+name = "Kate"
+description = "Graphical text editor."
+packages = ["kate"]
+depends = ["x11"]
+command = "kate"
+ram_kib = 0

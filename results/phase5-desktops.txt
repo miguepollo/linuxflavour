@@ -1,0 +1,9 @@
+Desktop session RAM
+Metric: MemTotal - MemAvailable, once, 30 seconds after starting the session on Xorg's dummy driver.
+The headless median is not included. This is only the comparison between the three candidates.
+
+lxde  150436 KiB (146.9 MiB)  session stayed up
+lxqt  121676 KiB (118.8 MiB)  session stayed up
+xfce  188216 KiB (183.8 MiB)  session stayed up
+
+The full profile uses lxqt-core. GNOME and KDE Plasma were not measured.

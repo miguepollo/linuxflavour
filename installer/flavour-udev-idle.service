@@ -1,0 +1,14 @@
+[Unit]
+Description=Stop device event daemon after hardware is enumerated
+DefaultDependencies=no
+After=systemd-udev-trigger.service
+Before=sysinit.target dhcpcd.service
+Conflicts=shutdown.target
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=/usr/local/sbin/flavour-udev-idle
+
+[Install]
+WantedBy=sysinit.target

@@ -1,0 +1,10 @@
+id = "logind"
+name = "Logind"
+description = "Seat manager. Graphical sessions need it. The base leaves it masked."
+category = "system"
+packages = ["dbus-user-session"]
+units = ["systemd-logind.service"]
+system_users = []
+depends = ["dbus"]
+conflicts = []
+ram_kib = 0

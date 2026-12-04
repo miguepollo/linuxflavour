@@ -1,0 +1,216 @@
+# Idle RAM is MemTotal - MemAvailable for the whole system.
+# LXQt, LXDE, and Xfce are the reference-VM samples in results/phase5-desktops.txt.
+# Other figures are typical idle sizes on a small base so the list has an order.
+# ram_estimated marks those. A measurement replaces the figure.
+
+id = "desktops"
+name = "Desktops"
+description = "Graphical sessions packaged by Debian. No display manager is started. X sessions use startx and the command on the page. Wayland sessions use that command after you log in again."
+category = "desktops"
+
+[[apps]]
+id = "dwm"
+name = "dwm"
+description = "Tiling window manager. From the tty: startx /usr/bin/dwm. The figure is a typical idle size, not a reference-VM sample."
+packages = ["dwm", "suckless-tools"]
+depends = ["x11", "st"]
+command = "dwm"
+ram_kib = 73728
+ram_estimated = true
+
+[[apps]]
+id = "twm"
+name = "twm"
+description = "Tab window manager. From the tty: startx. The installed root .xinitrc starts xterm and twm. The figure is a typical idle size, not a reference-VM sample."
+packages = ["twm"]
+depends = ["x11"]
+command = "twm"
+ram_kib = 77824
+ram_estimated = true
+
+[[apps]]
+id = "jwm"
+name = "jwm"
+description = "Joe's window manager, with a menu. From the tty: startx /usr/bin/jwm. The figure is a typical idle size, not a reference-VM sample."
+packages = ["jwm"]
+depends = ["x11"]
+command = "jwm"
+ram_kib = 83968
+ram_estimated = true
+
+[[apps]]
+id = "bspwm"
+name = "bspwm"
+description = "Tiling window manager. From the tty: startx /usr/bin/bspwm. The figure is a typical idle size, not a reference-VM sample."
+packages = ["bspwm"]
+depends = ["x11"]
+command = "bspwm"
+ram_kib = 92160
+ram_estimated = true
+
+[[apps]]
+id = "i3"
+name = "i3"
+description = "Tiling window manager. From the tty: startx /usr/bin/i3. The figure is a typical idle size, not a reference-VM sample."
+packages = ["i3"]
+depends = ["x11"]
+command = "i3"
+ram_kib = 98304
+ram_estimated = true
+
+[[apps]]
+id = "openbox"
+name = "Openbox"
+description = "Stacking window manager. From the tty: startx /usr/bin/openbox-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["openbox"]
+depends = ["x11"]
+command = "openbox-session"
+ram_kib = 102400
+ram_estimated = true
+
+[[apps]]
+id = "fluxbox"
+name = "Fluxbox"
+description = "Stacking window manager. From the tty: startx /usr/bin/startfluxbox. The figure is a typical idle size, not a reference-VM sample."
+packages = ["fluxbox"]
+depends = ["x11"]
+command = "startfluxbox"
+ram_kib = 106496
+ram_estimated = true
+
+[[apps]]
+id = "icewm"
+name = "IceWM"
+description = "Window manager with a task bar. From the tty: startx /usr/bin/icewm-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["icewm"]
+depends = ["x11"]
+command = "icewm-session"
+ram_kib = 110592
+ram_estimated = true
+
+[[apps]]
+id = "awesome"
+name = "awesome"
+description = "Tiling window manager. From the tty: startx /usr/bin/awesome. The figure is a typical idle size, not a reference-VM sample."
+packages = ["awesome"]
+depends = ["x11"]
+command = "awesome"
+ram_kib = 114688
+ram_estimated = true
+
+[[apps]]
+id = "sway"
+name = "Sway"
+description = "Wayland compositor. Log in again on the tty, then run sway. The figure is a typical idle size, not a reference-VM sample."
+packages = ["sway"]
+depends = ["logind", "foot"]
+command = "sway"
+ram_kib = 118784
+ram_estimated = true
+
+[[apps]]
+id = "labwc"
+name = "labwc"
+description = "Wayland compositor. Log in again on the tty, then run labwc. The figure is a typical idle size, not a reference-VM sample."
+packages = ["labwc"]
+depends = ["logind", "foot"]
+command = "labwc"
+ram_kib = 120832
+ram_estimated = true
+
+[[apps]]
+id = "lxqt"
+name = "LXQt"
+description = "LXQt session with a panel, file manager, and terminal. From the tty: startx /usr/bin/startlxqt. Idle session on the reference VM, one sample."
+packages = ["lxqt-core"]
+depends = ["x11"]
+command = "startlxqt"
+ram_kib = 121676
+
+[[apps]]
+id = "lxde"
+name = "LXDE"
+description = "LXDE session with a panel and file manager. From the tty: startx /usr/bin/startlxde. Idle session on the reference VM, one sample."
+packages = ["lxde-core"]
+depends = ["x11"]
+command = "startlxde"
+ram_kib = 150436
+
+[[apps]]
+id = "wayfire"
+name = "Wayfire"
+description = "Wayland compositor. Log in again on the tty, then run wayfire. The figure is a typical idle size, not a reference-VM sample."
+packages = ["wayfire"]
+depends = ["logind", "foot"]
+command = "wayfire"
+ram_kib = 163840
+ram_estimated = true
+
+[[apps]]
+id = "xfce"
+name = "Xfce"
+description = "Xfce session with a panel and file manager. From the tty: startx /usr/bin/startxfce4. Idle session on the reference VM, one sample."
+packages = ["xfce4"]
+depends = ["x11"]
+command = "startxfce4"
+ram_kib = 188216
+
+[[apps]]
+id = "enlightenment"
+name = "Enlightenment"
+description = "Enlightenment session. From the tty: startx /usr/bin/enlightenment_start. The figure is a typical idle size, not a reference-VM sample."
+packages = ["enlightenment"]
+depends = ["x11"]
+command = "enlightenment_start"
+ram_kib = 215040
+ram_estimated = true
+
+[[apps]]
+id = "mate"
+name = "MATE"
+description = "MATE session. From the tty: startx /usr/bin/mate-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["mate-desktop-environment-core"]
+depends = ["x11"]
+command = "mate-session"
+ram_kib = 256000
+ram_estimated = true
+
+[[apps]]
+id = "budgie"
+name = "Budgie"
+description = "Budgie session, without a login manager. From the tty: startx /usr/bin/budgie-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["budgie-core"]
+depends = ["x11"]
+command = "budgie-session"
+ram_kib = 389120
+ram_estimated = true
+
+[[apps]]
+id = "cinnamon"
+name = "Cinnamon"
+description = "Cinnamon session, without a login manager. From the tty: startx /usr/bin/cinnamon-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["cinnamon"]
+depends = ["x11"]
+command = "cinnamon-session"
+ram_kib = 471040
+ram_estimated = true
+
+[[apps]]
+id = "plasma"
+name = "KDE Plasma"
+description = "KDE Plasma session, without SDDM. Log in again on the tty, then run startplasma-wayland. The figure is a typical idle size, not a reference-VM sample."
+packages = ["kde-plasma-desktop"]
+depends = ["logind"]
+command = "startplasma-wayland"
+ram_kib = 634880
+ram_estimated = true
+
+[[apps]]
+id = "gnome"
+name = "GNOME"
+description = "GNOME Shell session, without GDM. From the tty: startx /usr/bin/gnome-session. The figure is a typical idle size, not a reference-VM sample."
+packages = ["gnome-session", "gnome-console"]
+depends = ["x11"]
+command = "gnome-session"
+ram_kib = 798720
+ram_estimated = true

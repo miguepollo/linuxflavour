@@ -4,11 +4,30 @@ description = "Web browsers packaged by Debian."
 category = "browsers"
 
 [[apps]]
+id = "falkon"
+name = "Falkon"
+description = "Qt web browser."
+packages = ["falkon"]
+depends = ["x11"]
+command = "falkon about:blank"
+ram_kib = 0
+
+[[apps]]
+id = "chromium"
+name = "Chromium"
+description = "Chromium web browser."
+packages = ["chromium"]
+depends = ["x11"]
+command = "chromium --no-first-run --disable-gpu about:blank"
+ram_kib = 0
+
+[[apps]]
 id = "links"
 name = "Links"
 description = "Text-mode web browser."
 packages = ["links"]
 depends = []
+command = "links"
 ram_kib = 0
 
 [[apps]]
@@ -17,4 +36,68 @@ name = "w3m"
 description = "Text-mode web browser."
 packages = ["w3m"]
 depends = []
+command = "w3m"
+ram_kib = 0
+
+[[apps]]
+id = "lynx"
+name = "Lynx"
+description = "Text-mode web browser."
+packages = ["lynx"]
+depends = []
+command = "lynx"
+ram_kib = 0
+
+[[apps]]
+id = "elinks"
+name = "ELinks"
+description = "Text-mode web browser."
+packages = ["elinks"]
+depends = []
+command = "elinks"
+ram_kib = 0
+
+[[apps]]
+id = "dillo"
+name = "Dillo"
+description = "Small graphical web browser."
+packages = ["dillo"]
+depends = ["x11"]
+command = "dillo"
+ram_kib = 0
+
+[[apps]]
+id = "netsurf"
+name = "NetSurf"
+description = "Small graphical web browser."
+packages = ["netsurf-gtk"]
+depends = ["x11"]
+command = "netsurf-gtk"
+ram_kib = 0
+
+[[apps]]
+id = "qutebrowser"
+name = "qutebrowser"
+description = "Keyboard-driven Qt web browser."
+packages = ["qutebrowser"]
+depends = ["x11"]
+command = "qutebrowser"
+ram_kib = 0
+
+[[apps]]
+id = "epiphany"
+name = "Epiphany"
+description = "GNOME web browser."
+packages = ["epiphany-browser"]
+depends = ["x11"]
+command = "epiphany"
+ram_kib = 0
+
+[[apps]]
+id = "firefox"
+name = "Firefox ESR"
+description = "Firefox extended support release."
+packages = ["firefox-esr"]
+depends = ["x11"]
+command = "firefox-esr"
 ram_kib = 0

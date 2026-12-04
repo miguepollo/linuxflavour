@@ -1,0 +1,157 @@
+{
+  "debian_version": "13.7",
+  "date": "2026-10-19",
+  "metric": "MemTotal-MemAvailable delta at initial open",
+  "vm": {
+    "arch": "x86_64",
+    "cpus": 2,
+    "ram_mib": 2048,
+    "display": "Xorg dummy driver on :99 with twm"
+  },
+  "apps": [
+    {
+      "package": "links",
+      "version": "2.29-2+b3",
+      "ram_kib": 3733,
+      "runs_kib": [
+        3766,
+        3701
+      ],
+      "command": "links",
+      "graphical": false,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    },
+    {
+      "package": "mc",
+      "version": "3:4.8.33-1+deb13u1",
+      "ram_kib": 5589,
+      "runs_kib": [
+        5608,
+        5571
+      ],
+      "command": "mc -a",
+      "graphical": false,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    },
+    {
+      "package": "vim",
+      "version": "2:9.1.1230-2",
+      "ram_kib": 8277,
+      "runs_kib": [
+        8268,
+        8287
+      ],
+      "command": "vim",
+      "graphical": false,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    },
+    {
+      "package": "w3m",
+      "version": "0.5.3+git20230121-2.1",
+      "ram_kib": 10097,
+      "runs_kib": [
+        10072,
+        10123
+      ],
+      "command": "w3m https://example.com",
+      "graphical": false,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    },
+    {
+      "package": "neomutt",
+      "version": "20250510+dfsg-2",
+      "ram_kib": 12092,
+      "runs_kib": [
+        12021,
+        12164
+      ],
+      "command": "neomutt -n",
+      "graphical": false,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    },
+    {
+      "package": "chromium",
+      "version": "155.0.8059.79-1~deb13u1",
+      "ram_kib": 129404,
+      "runs_kib": [
+        123532,
+        135276
+      ],
+      "command": "chromium --no-first-run --disable-gpu --ozone-platform=x11 about:blank",
+      "graphical": true,
+      "method": "delta of MemTotal-MemAvailable, 12s after launch, versus the moment before launch",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "package": "falkon",
+      "version": "25.04.1-1",
+      "ram_kib": 162118,
+      "runs_kib": [
+        182388,
+        141848
+      ],
+      "command": "falkon about:blank",
+      "graphical": true,
+      "method": "delta of MemTotal-MemAvailable, 12s after launch, versus the moment before launch",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "yes",
+        "yes"
+      ]
+    },
+    {
+      "package": "mpv",
+      "version": "0.40.0-3+deb13u1",
+      "ram_kib": 163848,
+      "runs_kib": [
+        161214,
+        166482
+      ],
+      "command": "DISPLAY=:99 mpv --force-window=yes --idle=yes --no-terminal",
+      "graphical": true,
+      "method": "sum of the app process PSS at initial open",
+      "date": "2026-10-19",
+      "stable": true,
+      "notes": [
+        "pss",
+        "pss"
+      ]
+    }
+  ]
+}

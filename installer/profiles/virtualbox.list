@@ -1,0 +1,3 @@
+# Shown in the VirtualBox window. VMSVGA uses vmwgfx from the generic kernel.
+# Fonts live on the window-manager profile; this list is only the video driver.
+xserver-xorg-video-vmware

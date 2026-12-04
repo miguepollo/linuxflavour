@@ -2,6 +2,7 @@
 # The kernel is selected separately (KERNEL_PACKAGE).
 # Recommends are not installed.
 ca-certificates
+dhcpcd
 iwd
 wireless-regdb
 firmware-linux-free

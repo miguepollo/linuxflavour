@@ -1,0 +1,10 @@
+id = "x11"
+name = "X11"
+description = "X.Org server, fonts, and xterm. Sessions that use X install this. Start one from the tty with startx and the command on its page."
+category = "desktops"
+packages = ["xserver-xorg-core", "xserver-xorg-input-libinput", "xserver-xorg-video-fbdev", "xserver-xorg-video-vesa", "xserver-xorg-video-vmware", "xinit", "x11-xserver-utils", "xfonts-base", "xfonts-100dpi", "fonts-dejavu-core", "xterm"]
+units = []
+system_users = []
+depends = ["logind"]
+conflicts = []
+ram_kib = 0

@@ -1,0 +1,66 @@
+{
+  "metric": "MemTotal-MemAvailable",
+  "unit": "KiB",
+  "samples": [
+    67996,
+    67828,
+    67096,
+    69592,
+    70704
+  ],
+  "median_kib": 67996,
+  "target_kib": 30720,
+  "target_met": false,
+  "debian_version": "13.7",
+  "kernel": "6.12.107-flavour",
+  "swap_total_kb": 0,
+  "top_processes": [
+    {
+      "pid": 1,
+      "pss_kb": 8019,
+      "rss_kb": 13632,
+      "name": "systemd"
+    },
+    {
+      "pid": 307,
+      "pss_kb": 5396,
+      "rss_kb": 10964,
+      "name": "systemd-network"
+    },
+    {
+      "pid": 290,
+      "pss_kb": 4676,
+      "rss_kb": 9512,
+      "name": "systemd-udevd"
+    },
+    {
+      "pid": 516,
+      "pss_kb": 990,
+      "rss_kb": 2648,
+      "name": "agetty"
+    },
+    {
+      "pid": 543,
+      "pss_kb": 674,
+      "rss_kb": 2168,
+      "name": "sort"
+    },
+    {
+      "pid": 529,
+      "pss_kb": 387,
+      "rss_kb": 1848,
+      "name": "flavour-sample"
+    },
+    {
+      "pid": 542,
+      "pss_kb": 289,
+      "rss_kb": 1232,
+      "name": "flavour-sample"
+    }
+  ],
+  "services": [
+    "getty@tty1.service       loaded active running Getty on tty1",
+    "systemd-networkd.service loaded active running Network Configuration",
+    "systemd-udevd.service    loaded active running Rule-based Manager for Device Events and Files"
+  ]
+}

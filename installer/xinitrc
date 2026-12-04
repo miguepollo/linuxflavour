@@ -1,0 +1,2 @@
+xterm -geometry 100x30+0+0 &
+exec twm

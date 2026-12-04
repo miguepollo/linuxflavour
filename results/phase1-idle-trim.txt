@@ -1,0 +1,49 @@
+Phase 1 headless idle RAM
+Metric: MemTotal - MemAvailable, 60s after the sample service starts, median of boots.
+Boots: 5
+Samples KiB: 66484, 65872, 67776, 65368, 64768
+Median: 65872 KiB (64.3 MiB)
+Min: 64768 KiB (63.2 MiB)
+Max: 67776 KiB (66.2 MiB)
+Headless target: 30720 KiB (30.0 MiB)
+Target met: no
+Debian: 13.7
+Kernel: 6.12.107-flavour
+SwapTotal on median boot: 0 KiB
+Userspace PSS excluding the sampler: 17637 KiB (17.2 MiB)
+iwd running: no (reference VM has no wifi device)
+The official figure includes kernel memory. Userspace PSS is much smaller.
+The headless target is not met.
+
+Largest userspace processes on the boot closest to the median (PSS KiB, RSS KiB, name):
+     11573     13472  systemd  pid=1
+      2245      4228  dhcpcd  pid=519
+      1145      3604  dhcpcd  pid=520
+      1066      2848  agetty  pid=538
+       624      2204  sort  pid=576
+       602      2408  dhcpcd  pid=539
+       542      2184  dhcpcd  pid=521
+       464      2060  dhcpcd  pid=522
+       368      1900  flavour-sample  pid=562
+       281      1348  flavour-sample  pid=575
+
+Kernel counters on that boot:
+  SUnreclaim: 11704 KiB (11.4 MiB)
+  SReclaimable: 4804 KiB (4.7 MiB)
+  KernelStack: 1392 KiB (1.4 MiB)
+  PageTables: 696 KiB (0.7 MiB)
+  Percpu: 560 KiB (0.5 MiB)
+  VmallocUsed: 11816 KiB (11.5 MiB)
+  AnonPages: 5648 KiB (5.5 MiB)
+  min_free_kbytes: 4096
+  modules loaded: 58
+
+Running services on that boot:
+  dhcpcd.service     loaded active running DHCP Client Daemon on all interfaces
+  getty@tty1.service loaded active running Getty on tty1
+
+Compared with the 19 October flavour-kernel median of 66.4 MiB.
+udev stops after coldplug. Ethernet uses dhcpcd. iwd configures wi-fi.
+The kernel allows 32 CPUs and has no NUMA, no memory hotplug, and no BPF syscall.
+dhcpcd runs four processes because of privilege separation.
+On this 2-CPU VM, Percpu is 0.5 MiB.

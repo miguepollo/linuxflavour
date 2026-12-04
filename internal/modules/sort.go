@@ -2,8 +2,8 @@ package modules
 
 import "sort"
 
-// SortedApps orders apps from the lowest measured RAM to the highest.
-// Apps without a measurement stay after the measured ones, by name.
+// SortedApps orders apps from the lowest RAM figure to the highest.
+// Apps without a figure stay after the ones that have one, by name.
 func SortedApps(apps []App) []App {
 	out := append([]App(nil), apps...)
 	sort.Slice(out, func(i, j int) bool {

@@ -1,0 +1,103 @@
+id = "multimedia"
+name = "Multimedia"
+description = "Audio and video players packaged by Debian."
+category = "multimedia"
+
+[[apps]]
+id = "mpv"
+name = "mpv"
+description = "Video player."
+packages = ["mpv"]
+depends = ["x11"]
+command = "mpv --force-window=yes --idle=yes"
+ram_kib = 0
+
+[[apps]]
+id = "cmus"
+name = "cmus"
+description = "Terminal music player."
+packages = ["cmus"]
+depends = []
+command = "cmus"
+ram_kib = 0
+
+[[apps]]
+id = "moc"
+name = "MOC"
+description = "Terminal music player."
+packages = ["moc"]
+depends = []
+command = "mocp"
+ram_kib = 0
+
+[[apps]]
+id = "feh"
+name = "feh"
+description = "Image viewer."
+packages = ["feh"]
+depends = ["x11"]
+command = "feh"
+ram_kib = 0
+
+[[apps]]
+id = "imv"
+name = "imv"
+description = "Image viewer."
+packages = ["imv"]
+depends = ["x11"]
+command = "imv"
+ram_kib = 0
+
+[[apps]]
+id = "audacious"
+name = "Audacious"
+description = "Music player."
+packages = ["audacious"]
+depends = ["x11"]
+command = "audacious"
+ram_kib = 0
+
+[[apps]]
+id = "qmmp"
+name = "Qmmp"
+description = "Music player."
+packages = ["qmmp"]
+depends = ["x11"]
+command = "qmmp"
+ram_kib = 0
+
+[[apps]]
+id = "parole"
+name = "Parole"
+description = "Video player."
+packages = ["parole"]
+depends = ["x11"]
+command = "parole"
+ram_kib = 0
+
+[[apps]]
+id = "celluloid"
+name = "Celluloid"
+description = "Video player."
+packages = ["celluloid"]
+depends = ["x11"]
+command = "celluloid"
+ram_kib = 0
+
+[[apps]]
+id = "quodlibet"
+name = "Quod Libet"
+description = "Music player."
+packages = ["quodlibet"]
+depends = ["x11"]
+command = "quodlibet"
+ram_kib = 0
+
+[[apps]]
+id = "vlc"
+name = "VLC"
+description = "Video player."
+packages = ["vlc"]
+depends = ["x11"]
+command = "vlc"
+ram_kib = 0

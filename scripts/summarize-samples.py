@@ -76,12 +76,34 @@ def main() -> None:
         f"Userspace PSS excluding the sampler: {product_pss} KiB ({kib_to_mib(product_pss)})",
         f"iwd running: {'yes' if iwd_running else 'no (reference VM has no wifi device)'}",
         "The official figure includes kernel memory. Userspace PSS is much smaller.",
-        "The 30 MiB headless target is not met on linux-image-amd64. The reduced-kernel comparison is still pending.",
+        "The headless target is met." if median <= target else "The headless target is not met.",
         "",
         "Largest userspace processes on the boot closest to the median (PSS KiB, RSS KiB, name):",
     ]
     for pid, pss, rss, name in top:
         lines.append(f"  {pss:8d}  {rss:8d}  {name}  pid={pid}")
+    fields = closest["fields"]
+    breakdown = (
+        ("sunreclaim_kb", "SUnreclaim"),
+        ("sreclaimable_kb", "SReclaimable"),
+        ("kernel_stack_kb", "KernelStack"),
+        ("page_tables_kb", "PageTables"),
+        ("percpu_kb", "Percpu"),
+        ("vmalloc_used_kb", "VmallocUsed"),
+        ("anon_pages_kb", "AnonPages"),
+    )
+    if any(key in fields for key, _label in breakdown):
+        lines.append("")
+        lines.append("Kernel counters on that boot:")
+        for key, label in breakdown:
+            if key not in fields:
+                continue
+            value = int(fields[key])
+            lines.append(f"  {label}: {value} KiB ({kib_to_mib(value)})")
+        if "min_free_kbytes" in fields:
+            lines.append(f"  min_free_kbytes: {fields['min_free_kbytes']}")
+        if "modules_loaded" in fields:
+            lines.append(f"  modules loaded: {fields['modules_loaded']}")
     lines.append("")
     lines.append("Running services on that boot:")
     for service in closest["services"]:

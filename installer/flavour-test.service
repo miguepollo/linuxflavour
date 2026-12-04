@@ -1,7 +1,7 @@
 [Unit]
 Description=Run the host flavour test and power off
 ConditionKernelCommandLine=flavour.test
-After=systemd-networkd.service
+After=dhcpcd.service
 
 [Service]
 Type=oneshot

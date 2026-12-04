@@ -1,12 +1,17 @@
 package modules
 
 import (
+	"context"
 	"fmt"
+	"io"
+	"net/http"
+	"net/url"
 	"os"
 	"os/exec"
 	"os/user"
 	"path/filepath"
 	"strings"
+	"time"
 )
 
 // Host is the system surface apply and purge need.
@@ -51,10 +56,8 @@ func Apply(host Host, catalog map[string]Module, state *State, id string) error 
 }
 
 func activate(host Host, module Module) error {
-	if len(module.Packages) > 0 {
-		if err := host.Install(module.Packages); err != nil {
-			return fmt.Errorf("install %s: %w", module.ID, err)
-		}
+	if err := installPackages(host, module); err != nil {
+		return fmt.Errorf("install %s: %w", module.ID, err)
 	}
 	// Unmask every unit before starting any of them. dbus.socket refuses to
 	// listen while dbus.service is still masked.
@@ -112,8 +115,8 @@ func Purge(host Host, catalog map[string]Module, state *State, id string) error 
 			return fmt.Errorf("remove %s: %w", file.Path, err)
 		}
 	}
-	if len(module.Packages) > 0 {
-		if err := host.Purge(module.Packages); err != nil {
+	if packages := module.ownedPackages(); len(packages) > 0 {
+		if err := host.Purge(packages); err != nil {
 			return fmt.Errorf("purge %s: %w", module.ID, err)
 		}
 		if err := host.Autoremove(); err != nil {
@@ -140,6 +143,89 @@ type ExecHost struct{}
 func (ExecHost) Install(packages []string) error {
 	args := append([]string{"install", "-y", "-o", "APT::Install-Recommends=false"}, packages...)
 	return apt(args...)
+}
+
+// InstallDeb downloads an https .deb and installs it. prepare is installed
+// from Debian first, for packages the .deb's maintainer script expects.
+func (ExecHost) InstallDeb(rawURL string, prepare []string) error {
+	if err := validateDebURL(rawURL); err != nil {
+		return err
+	}
+	if len(prepare) > 0 {
+		if err := (ExecHost{}).Install(prepare); err != nil {
+			return err
+		}
+	}
+	dir, err := os.MkdirTemp("", "flavour-deb-")
+	if err != nil {
+		return err
+	}
+	defer os.RemoveAll(dir)
+	path := filepath.Join(dir, "package.deb")
+	if err := downloadDeb(rawURL, path); err != nil {
+		return err
+	}
+	return apt("install", "-y", "-o", "APT::Install-Recommends=false", path)
+}
+
+func installPackages(host Host, module Module) error {
+	if module.DebURL != "" {
+		if installer, ok := host.(interface {
+			InstallDeb(url string, prepare []string) error
+		}); ok {
+			return installer.InstallDeb(module.DebURL, module.Prepare)
+		}
+		return host.Install(module.ownedPackages())
+	}
+	if len(module.Packages) == 0 {
+		return nil
+	}
+	return host.Install(module.Packages)
+}
+
+func (module Module) ownedPackages() []string {
+	owned := append([]string{}, module.Packages...)
+	return append(owned, module.Prepare...)
+}
+
+func validateDebURL(raw string) error {
+	parsed, err := url.Parse(raw)
+	if err != nil || parsed.Scheme != "https" || parsed.Host == "" {
+		return fmt.Errorf("deb url must be https")
+	}
+	return nil
+}
+
+func downloadDeb(rawURL, path string) error {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Minute)
+	defer cancel()
+	req, err := http.NewRequestWithContext(ctx, http.MethodGet, rawURL, nil)
+	if err != nil {
+		return err
+	}
+	req.Header.Set("User-Agent", "flavour")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		return err
+	}
+	defer resp.Body.Close()
+	if resp.StatusCode != http.StatusOK {
+		return fmt.Errorf("download %s: %s", rawURL, resp.Status)
+	}
+	file, err := os.Create(path)
+	if err != nil {
+		return err
+	}
+	defer file.Close()
+	const maxDebBytes = 200 << 20
+	n, err := io.Copy(file, io.LimitReader(resp.Body, maxDebBytes+1))
+	if err != nil {
+		return err
+	}
+	if n > maxDebBytes {
+		return fmt.Errorf("deb is larger than %d bytes", maxDebBytes)
+	}
+	return nil
 }
 
 func (ExecHost) Purge(packages []string) error {

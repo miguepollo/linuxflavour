@@ -60,6 +60,40 @@ func (h *fakeHost) RemoveUser(name string) error {
 	return nil
 }
 
+func TestDebURLMustBeHTTPS(t *testing.T) {
+	if err := validateDebURL("https://discord.com/api/download?platform=linux&format=deb"); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateDebURL("http://discord.com/discord.deb"); err == nil {
+		t.Fatal("http url accepted")
+	}
+}
+
+func TestApplyDebRecordsPackageNames(t *testing.T) {
+	catalog := map[string]Module{
+		"discord": {
+			ID:       "discord",
+			Packages: []string{"discord"},
+			Prepare:  []string{"apparmor"},
+			DebURL:   "https://discord.com/api/download?platform=linux&format=deb",
+		},
+	}
+	host := newFakeHost()
+	state := State{}
+	if err := Apply(host, catalog, &state, "discord"); err != nil {
+		t.Fatal(err)
+	}
+	if len(host.installed) != 2 || host.installed[0] != "discord" || host.installed[1] != "apparmor" {
+		t.Fatalf("installed = %#v", host.installed)
+	}
+	if err := Purge(host, catalog, &state, "discord"); err != nil {
+		t.Fatal(err)
+	}
+	if len(host.purged) != 2 || host.purged[0] != "discord" || host.purged[1] != "apparmor" {
+		t.Fatalf("purged = %#v", host.purged)
+	}
+}
+
 func TestApplyAndPurge(t *testing.T) {
 	catalog := map[string]Module{
 		"dbus": {ID: "dbus", Packages: []string{"dbus"}, Units: []string{"dbus.service"}},

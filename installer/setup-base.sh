@@ -1,7 +1,7 @@
 #!/bin/sh
 # Apply the base configuration inside the installed system.
 # Run via Debian Installer's in-target. No recommends, journald masked,
-# networkd + iwd, and ssh/timesync/dbus left off.
+# dhcpcd + iwd, udev stopped after coldplug, and ssh/timesync/dbus left off.
 set -eu
 
 export DEBIAN_FRONTEND=noninteractive
@@ -34,50 +34,59 @@ DefaultMemoryAccounting=no
 DefaultTasksAccounting=no
 EOF
 
-mkdir -p /etc/systemd/network
-cat > /etc/systemd/network/20-wired.network << 'EOF'
-[Match]
-Name=en* eth*
+rm -f /etc/systemd/network/20-wired.network /etc/systemd/network/25-wireless.network
 
-[Network]
-DHCP=yes
-LLMNR=no
-LLDP=no
-
-[DHCPv4]
-UseDNS=yes
-EOF
-
-cat > /etc/systemd/network/25-wireless.network << 'EOF'
-[Match]
-Name=wl*
-
-[Network]
-DHCP=yes
-LLMNR=no
-LLDP=no
-
-[DHCPv4]
-UseDNS=yes
-EOF
-
+# iwd associates and configures wi-fi, including DHCP and DNS.
+# dhcpcd does the same for Ethernet. NameResolvingService is left unset
+# so iwd writes resolv.conf when a wireless lease arrives.
 mkdir -p /etc/iwd
 cat > /etc/iwd/main.conf << 'EOF'
 [General]
-EnableNetworkConfiguration=false
+EnableNetworkConfiguration=true
+EOF
 
-[Network]
-NameResolvingService=none
+if [ ! -f /etc/dhcpcd.conf ]; then
+    echo "dhcpcd.conf is missing. Install the dhcpcd package." >&2
+    exit 1
+fi
+marker='# flavour: iwd owns wireless'
+if ! grep -q -F "$marker" /etc/dhcpcd.conf; then
+    cat >> /etc/dhcpcd.conf << EOF
+
+$marker
+denyinterfaces wl*
+nohook hostname
+nohook timesyncd.conf
+EOF
+fi
+
+mkdir -p /etc/systemd/system/dhcpcd.service.d
+cat > /etc/systemd/system/dhcpcd.service.d/after-udev.conf << 'EOF'
+[Unit]
+After=flavour-udev-idle.service
+Wants=flavour-udev-idle.service
 EOF
 
 # ifupdown ships in the base system and would run a second DHCP client.
 printf 'auto lo\niface lo inet loopback\n' > /etc/network/interfaces
 systemctl disable networking.service || true
 
-systemctl enable systemd-networkd.service
+systemctl disable systemd-networkd.service || true
+systemctl mask systemd-networkd.service || true
+systemctl disable systemd-networkd.socket || true
+systemctl mask systemd-networkd.socket || true
 systemctl disable systemd-networkd-wait-online.service || true
 systemctl mask systemd-networkd-wait-online.service || true
+systemctl enable dhcpcd.service
+systemctl enable flavour-udev-idle.service
 systemctl enable iwd.service
+
+for unit in flavour-sample.service flavour-test.service; do
+    path="/etc/systemd/system/$unit"
+    if [ -f "$path" ]; then
+        sed -i 's/^After=systemd-networkd\.service$/After=dhcpcd.service/' "$path"
+    fi
+done
 
 # Drop services that pkgsel may have pulled in as recommends before this
 # apt config existed. Packages that are not installed are skipped.
@@ -122,17 +131,24 @@ fi
 systemctl mask swap.target || true
 
 if [ -f /etc/default/grub ]; then
-    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=ttyS0,115200 mitigations=off"/' /etc/default/grub
+    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200 mitigations=off"/' /etc/default/grub
     sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/' /etc/default/grub
     if ! grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
         printf 'GRUB_DISABLE_OS_PROBER=true\n' >> /etc/default/grub
     fi
     # serial-getty would add a process that is not part of the product console.
     ln -sfn /dev/null /etc/systemd/system/serial-getty@ttyS0.service
+    flavour=$(ls /boot/vmlinuz-*-flavour 2>/dev/null | sed 's|.*/vmlinuz-||' | head -n 1 || true)
     generic=$(ls /boot/vmlinuz-*-amd64 2>/dev/null | sed 's|.*/vmlinuz-||' | grep -v cloud | head -n 1 || true)
     cloud=$(ls /boot/vmlinuz-*-cloud-amd64 2>/dev/null | sed 's|.*/vmlinuz-||' | head -n 1 || true)
-    if [ -n "$generic" ] && [ -n "$cloud" ]; then
-        sed -i "s|^GRUB_DEFAULT=.*|GRUB_DEFAULT=\"Advanced options for Debian GNU/Linux>Debian GNU/Linux, with Linux ${generic}\"|" /etc/default/grub
+    default=""
+    if [ -n "$flavour" ]; then
+        default=$flavour
+    elif [ -n "$generic" ] && [ -n "$cloud" ]; then
+        default=$generic
+    fi
+    if [ -n "$default" ]; then
+        sed -i "s|^GRUB_DEFAULT=.*|GRUB_DEFAULT=\"Advanced options for Debian GNU/Linux>Debian GNU/Linux, with Linux ${default}\"|" /etc/default/grub
     fi
     update-grub
 fi
@@ -143,6 +159,14 @@ for tty in 2 3 4 5 6; do
 done
 
 mkdir -p /etc/flavour /var/lib/flavour /usr/local/sbin
-touch /etc/flavour/sample-on-boot
-systemctl enable flavour-sample.service
-systemctl enable flavour-test.service
+# The measurement image powers off after the sample. An interactive install,
+# including VirtualBox, stays up so the console can be used.
+if [ -f /tmp/flavour-interactive ]; then
+    systemctl disable flavour-sample.service || true
+    systemctl disable flavour-test.service || true
+    rm -f /etc/flavour/sample-on-boot
+else
+    touch /etc/flavour/sample-on-boot
+    systemctl enable flavour-sample.service
+    systemctl enable flavour-test.service
+fi

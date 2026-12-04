@@ -1,0 +1,114 @@
+id = "communication"
+name = "Communication"
+description = "Mail and messaging clients."
+category = "communication"
+
+[[apps]]
+id = "neomutt"
+name = "NeoMutt"
+description = "Command-line mail client."
+packages = ["neomutt"]
+depends = []
+command = "neomutt -n"
+ram_kib = 0
+
+[[apps]]
+id = "aerc"
+name = "aerc"
+description = "Terminal mail client."
+packages = ["aerc"]
+depends = []
+command = "aerc"
+ram_kib = 0
+
+[[apps]]
+id = "irssi"
+name = "irssi"
+description = "Terminal IRC client."
+packages = ["irssi"]
+depends = []
+command = "irssi"
+ram_kib = 0
+
+[[apps]]
+id = "weechat"
+name = "WeeChat"
+description = "Terminal chat client."
+packages = ["weechat"]
+depends = []
+command = "weechat"
+ram_kib = 0
+
+[[apps]]
+id = "profanity"
+name = "Profanity"
+description = "Terminal XMPP client."
+packages = ["profanity"]
+depends = []
+command = "profanity"
+ram_kib = 0
+
+[[apps]]
+id = "claws"
+name = "Claws Mail"
+description = "Graphical mail client."
+packages = ["claws-mail"]
+depends = ["x11"]
+command = "claws-mail"
+ram_kib = 0
+
+[[apps]]
+id = "pidgin"
+name = "Pidgin"
+description = "Graphical chat client."
+packages = ["pidgin"]
+depends = ["x11"]
+command = "pidgin"
+ram_kib = 0
+
+[[apps]]
+id = "dino"
+name = "Dino"
+description = "Graphical XMPP client."
+packages = ["dino-im"]
+depends = ["x11"]
+command = "dino"
+ram_kib = 0
+
+[[apps]]
+id = "nheko"
+name = "nheko"
+description = "Graphical Matrix client."
+packages = ["nheko"]
+depends = ["x11"]
+command = "nheko"
+ram_kib = 0
+
+[[apps]]
+id = "thunderbird"
+name = "Thunderbird"
+description = "Graphical mail client."
+packages = ["thunderbird"]
+depends = ["x11"]
+command = "thunderbird"
+ram_kib = 0
+
+[[apps]]
+id = "evolution"
+name = "Evolution"
+description = "Graphical mail and calendar client."
+packages = ["evolution"]
+depends = ["x11"]
+command = "evolution"
+ram_kib = 0
+
+[[apps]]
+id = "discord"
+name = "Discord"
+description = "Chat client. The package comes from Discord, and the first launch downloads the rest of the client."
+packages = ["discord"]
+prepare = ["apparmor"]
+deb_url = "https://discord.com/api/download?platform=linux&format=deb"
+depends = ["x11"]
+command = "discord"
+ram_kib = 0
