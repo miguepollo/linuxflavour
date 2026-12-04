@@ -16,7 +16,9 @@ The kernel is built with -Os, with the guess unwinder instead of ORC or
 frame pointers, and debugfs is not built. NVMe, FUSE, and virtio-fs
 are modules so they stay out of RAM until something opens them.
 Xen guest support, hibernation, 32-bit emulation, kexec, IMA, and the
-LSMs are left out of the image. Perf stays, because x86 always selects it.
+LSMs are left out of the image. So are netfilter, hugetlb, io_uring,
+DAX, the IOMMU drivers, and IPsec. The framebuffer is a module. Perf
+stays, because x86 always selects it.
 """
 
 from __future__ import annotations
@@ -155,8 +157,8 @@ OVERRIDES = {
     "CONFIG_NVME_CORE": "m",
     "CONFIG_FUSE_FS": "m",
     "CONFIG_VIRTIO_FS": "m",
-    # printk ring: 64 KiB, no extra per-CPU buffer. Four 8250 ports, not 32.
-    "CONFIG_LOG_BUF_SHIFT": "16",
+    # printk ring: 16 KiB, no extra per-CPU buffer. Four 8250 ports, not 32.
+    "CONFIG_LOG_BUF_SHIFT": "14",
     "CONFIG_LOG_CPU_MAX_BUF_SHIFT": "0",
     "CONFIG_SERIAL_8250_NR_UARTS": "4",
     "CONFIG_SERIAL_8250_RUNTIME_UARTS": "4",
@@ -209,6 +211,60 @@ OVERRIDES = {
     "CONFIG_SECURITY_LOCKDOWN_LSM_EARLY": "n",
     "CONFIG_DEFAULT_SECURITY_APPARMOR": "n",
     "CONFIG_DEFAULT_SECURITY_DAC": "y",
+    "CONFIG_SECURITY_YAMA": "n",
+    "CONFIG_SECURITY_LANDLOCK": "n",
+    "CONFIG_SECURITY": "n",
+    "CONFIG_SECURITYFS": "n",
+    # Firewall, IPsec, huge pages, io_uring and DAX are not part of the
+    # idle base. The framebuffer loads only when a console needs it.
+    "CONFIG_NETFILTER": "n",
+    "CONFIG_NET_SCHED": "n",
+    "CONFIG_DEFAULT_FQ_CODEL": "n",
+    "CONFIG_IPV6_MIP6": "n",
+    "CONFIG_NET_IPVTI": "n",
+    "CONFIG_IPV6_VTI": "n",
+    "CONFIG_INET_ESP": "n",
+    "CONFIG_INET6_ESP": "n",
+    "CONFIG_INET_AH": "n",
+    "CONFIG_INET6_AH": "n",
+    "CONFIG_INET_IPCOMP": "n",
+    "CONFIG_INET6_IPCOMP": "n",
+    "CONFIG_XFRM_USER": "n",
+    "CONFIG_XFRM_INTERFACE": "n",
+    "CONFIG_XFRM_SUB_POLICY": "n",
+    "CONFIG_XFRM_MIGRATE": "n",
+    "CONFIG_XFRM_STATISTICS": "n",
+    "CONFIG_XFRM_AH": "n",
+    "CONFIG_XFRM_ESP": "n",
+    "CONFIG_XFRM_IPCOMP": "n",
+    "CONFIG_XFRM_ALGO": "n",
+    "CONFIG_NET_KEY": "n",
+    "CONFIG_XFRM": "n",
+    "CONFIG_HUGETLBFS": "n",
+    "CONFIG_HUGETLB_PAGE": "n",
+    "CONFIG_BLK_DEV_UBLK": "n",
+    "CONFIG_IO_URING": "n",
+    "CONFIG_FS_DAX": "n",
+    "CONFIG_X86_PMEM_LEGACY": "n",
+    "CONFIG_ACPI_NFIT": "n",
+    "CONFIG_LIBNVDIMM": "n",
+    "CONFIG_BLK_DEV_PMEM": "n",
+    "CONFIG_DAX": "n",
+    "CONFIG_INTEL_IOMMU": "n",
+    "CONFIG_AMD_IOMMU": "n",
+    "CONFIG_PCIEAER": "n",
+    "CONFIG_MEMORY_FAILURE": "n",
+    "CONFIG_RAS": "n",
+    # The EFI framebuffer driver exists only when FB is built in. Keep FB
+    # modular so that code stays out of RAM until a console is opened.
+    # efifb itself is then unavailable; DRM's fbdev emulation covers the
+    # screen once its module loads.
+    "CONFIG_FB": "m",
+    "CONFIG_FB_EFI": "n",
+    "CONFIG_FRAMEBUFFER_CONSOLE": "y",
+    "CONFIG_TCG_TPM": "m",
+    "CONFIG_TCG_TIS": "m",
+    "CONFIG_TCG_CRB": "m",
 }
 
 
