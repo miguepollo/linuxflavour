@@ -8,6 +8,13 @@ The locked symbols drop idle allocations that the cloud config keeps for
 servers: a 32-CPU cap, no NUMA, no memory hotplug, and no BPF syscall.
 CONFIG_BPF itself stays, because CONFIG_NET selects the classic interpreter.
 Machines with more than 32 hardware threads boot with 32 CPUs.
+
+Further locks keep resident RAM down on the running system, not only the
+image size. Transparent hugepages, compaction, KSM, PSI, ftrace, kprobes,
+and the extra cgroup controllers are off. The tick is idle, not full nohz.
+The kernel is built with -Os, with the guess unwinder instead of ORC or
+frame pointers, and debugfs cannot be mounted. NVMe, FUSE, and virtio-fs
+are modules so they stay out of RAM until something opens them.
 """
 
 from __future__ import annotations
@@ -66,6 +73,91 @@ OVERRIDES = {
     "CONFIG_LWTUNNEL_BPF": "n",
     "CONFIG_BPF_EVENTS": "n",
     "CONFIG_LOCALVERSION": '"-flavour"',
+    # Smaller image: -Os, function symbols only, guess unwinder (no ORC tables,
+    # no frame-pointer text growth). Guess unwinder requires stack depot off.
+    "CONFIG_CC_OPTIMIZE_FOR_SIZE": "y",
+    "CONFIG_CC_OPTIMIZE_FOR_PERFORMANCE": "n",
+    "CONFIG_KALLSYMS_ALL": "n",
+    "CONFIG_UNWINDER_ORC": "n",
+    "CONFIG_UNWINDER_FRAME_POINTER": "n",
+    "CONFIG_UNWINDER_GUESS": "y",
+    "CONFIG_STACKDEPOT": "n",
+    "CONFIG_KFENCE": "n",
+    # Do not inflate anonymous memory or scan for duplicate pages.
+    "CONFIG_TRANSPARENT_HUGEPAGE": "n",
+    "CONFIG_TRANSPARENT_HUGEPAGE_ALWAYS": "n",
+    "CONFIG_TRANSPARENT_HUGEPAGE_MADVISE": "n",
+    "CONFIG_KSM": "n",
+    "CONFIG_COMPACTION": "n",
+    # Tracing and debug hooks allocate tables and a debugfs tree at boot.
+    "CONFIG_FTRACE": "n",
+    "CONFIG_FUNCTION_TRACER": "n",
+    "CONFIG_FUNCTION_GRAPH_TRACER": "n",
+    "CONFIG_DYNAMIC_FTRACE": "n",
+    "CONFIG_FTRACE_SYSCALLS": "n",
+    "CONFIG_KPROBES": "n",
+    "CONFIG_KPROBE_EVENTS": "n",
+    "CONFIG_UPROBES": "n",
+    "CONFIG_DYNAMIC_DEBUG": "n",
+    "CONFIG_DYNAMIC_DEBUG_CORE": "n",
+    "CONFIG_DEBUG_FS_ALLOW_ALL": "n",
+    "CONFIG_DEBUG_FS_ALLOW_NONE": "n",
+    "CONFIG_DEBUG_FS_DISALLOW_MOUNT": "y",
+    "CONFIG_SCHED_DEBUG": "n",
+    "CONFIG_SCHEDSTATS": "n",
+    "CONFIG_TASK_XACCT": "n",
+    "CONFIG_TASK_IO_ACCOUNTING": "n",
+    "CONFIG_PSI": "n",
+    "CONFIG_SLUB_DEBUG": "n",
+    "CONFIG_BOOT_PRINTK_DELAY": "n",
+    "CONFIG_X86_DEBUG_FPU": "n",
+    "CONFIG_CRYPTO_MANAGER_DISABLE_TESTS": "y",
+    # Idle tick. Full nohz keeps context tracking and RCU offload threads.
+    # Generic dyntick accounting is what selects context tracking once full
+    # nohz is gone, so the plain tick accounting has to take its place.
+    "CONFIG_NO_HZ_FULL": "n",
+    "CONFIG_NO_HZ_IDLE": "y",
+    "CONFIG_RCU_NOCB_CPU": "n",
+    "CONFIG_VIRT_CPU_ACCOUNTING_GEN": "n",
+    "CONFIG_VIRT_CPU_ACCOUNTING_NATIVE": "n",
+    "CONFIG_TICK_CPU_ACCOUNTING": "y",
+    "CONFIG_CONTEXT_TRACKING_USER": "n",
+    # Autogroup creates a scheduler group per session and forces the CPU
+    # controller on. The net classid controller is only there for two
+    # packet classifiers the base does not use.
+    "CONFIG_SCHED_AUTOGROUP": "n",
+    "CONFIG_NETFILTER_XT_MATCH_CGROUP": "n",
+    "CONFIG_NET_CLS_CGROUP": "n",
+    # Cgroup v2 stays. Controllers pid 1 does not need stay out of every cgroup.
+    "CONFIG_BLK_CGROUP": "n",
+    "CONFIG_BLK_CGROUP_IOCOST": "n",
+    "CONFIG_BLK_DEV_THROTTLING": "n",
+    "CONFIG_BLK_DEBUG_FS": "n",
+    "CONFIG_CGROUP_SCHED": "n",
+    "CONFIG_FAIR_GROUP_SCHED": "n",
+    "CONFIG_CFS_BANDWIDTH": "n",
+    "CONFIG_CGROUP_PIDS": "n",
+    "CONFIG_CGROUP_RDMA": "n",
+    "CONFIG_CGROUP_FREEZER": "n",
+    "CONFIG_CGROUP_HUGETLB": "n",
+    "CONFIG_CGROUP_DEVICE": "n",
+    "CONFIG_CGROUP_CPUACCT": "n",
+    "CONFIG_CGROUP_PERF": "n",
+    "CONFIG_CGROUP_MISC": "n",
+    "CONFIG_CGROUP_DEBUG": "n",
+    "CONFIG_CGROUP_NET_PRIO": "n",
+    "CONFIG_CGROUP_NET_CLASSID": "n",
+    "CONFIG_CPUSETS": "n",
+    # Not resident until the hardware or the mount shows up.
+    "CONFIG_BLK_DEV_NVME": "m",
+    "CONFIG_NVME_CORE": "m",
+    "CONFIG_FUSE_FS": "m",
+    "CONFIG_VIRTIO_FS": "m",
+    # printk ring: 64 KiB, no extra per-CPU buffer. Four 8250 ports, not 32.
+    "CONFIG_LOG_BUF_SHIFT": "16",
+    "CONFIG_LOG_CPU_MAX_BUF_SHIFT": "0",
+    "CONFIG_SERIAL_8250_NR_UARTS": "4",
+    "CONFIG_SERIAL_8250_RUNTIME_UARTS": "4",
 }
 
 
