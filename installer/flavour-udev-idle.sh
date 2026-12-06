@@ -19,4 +19,12 @@ stop_unit() {
 stop_unit systemd-udevd-kernel.socket
 stop_unit systemd-udevd-control.socket
 stop_unit systemd-udevd.service
+
+# Hugepages stay off even if the kernel command line did not say so.
+if [ -w /sys/kernel/mm/transparent_hugepage/enabled ]; then
+    printf 'never\n' > /sys/kernel/mm/transparent_hugepage/enabled || true
+fi
+if [ -w /sys/kernel/mm/transparent_hugepage/defrag ]; then
+    printf 'never\n' > /sys/kernel/mm/transparent_hugepage/defrag || true
+fi
 exit 0

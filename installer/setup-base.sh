@@ -21,7 +21,10 @@ EOF
 mkdir -p /etc/sysctl.d
 cat > /etc/sysctl.d/99-flavour.conf << 'EOF'
 vm.swappiness = 1
-vm.min_free_kbytes = 4096
+# 1 MiB floor. The scale is the kernel minimum, 0.01% of RAM between watermarks,
+# so MemAvailable is not held back by a multi-megabyte reserve.
+vm.min_free_kbytes = 1024
+vm.watermark_scale_factor = 1
 EOF
 
 mkdir -p /etc/systemd/system.conf.d
@@ -122,7 +125,28 @@ systemctl mask \
     systemd-journald-audit.socket \
     systemd-journald-varlink.socket \
     systemd-journal-flush.service \
+    sys-kernel-debug.mount \
+    sys-kernel-tracing.mount \
+    sys-kernel-config.mount \
+    sys-fs-fuse-connections.mount \
     || true
+
+# Drivers that are not part of the idle base. A balloon device must not attach.
+mkdir -p /etc/modprobe.d
+cat > /etc/modprobe.d/flavour-idle.conf << 'EOF'
+blacklist virtio_balloon
+install virtio_balloon /bin/false
+blacklist intel_rapl_msr
+blacklist intel_rapl_common
+blacklist intel_uncore
+blacklist rapl
+blacklist pcspkr
+blacklist floppy
+blacklist parport
+blacklist parport_pc
+blacklist ppdev
+blacklist lp
+EOF
 
 # The atomic recipe creates a swap partition. Runtime swap stays off.
 if [ -f /etc/fstab ]; then
@@ -131,7 +155,8 @@ fi
 systemctl mask swap.target || true
 
 if [ -f /etc/default/grub ]; then
-    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200 mitigations=off"/' /etc/default/grub
+    # Keep this in sync with IDLE_KERNEL_ARGS in vm/reference.env and preseed.cfg.
+    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200 mitigations=off transparent_hugepage=never psi=0 nmi_watchdog=0 debugfs=off swiotlb=512 cgroup_disable=cpu,cpuacct,io,blkio,devices,pids,perf_event,hugetlb,rdma,misc,net_cls,net_prio,cpuset,memory"/' /etc/default/grub
     sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/' /etc/default/grub
     if ! grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
         printf 'GRUB_DISABLE_OS_PROBER=true\n' >> /etc/default/grub
