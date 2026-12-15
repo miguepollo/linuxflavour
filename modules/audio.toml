@@ -1,6 +1,6 @@
 id = "audio"
 name = "ALSA"
-description = "ALSA sound. It can be removed completely."
+description = "ALSA sound. Sound drivers load from the next boot. It can be removed completely."
 category = "system"
 packages = ["alsa-utils"]
 units = ["alsa-state.service"]
@@ -8,3 +8,7 @@ system_users = []
 depends = []
 conflicts = []
 ram_kib = 0
+
+[[files]]
+path = "/etc/modprobe.d/flavour-audio.conf"
+content = ""

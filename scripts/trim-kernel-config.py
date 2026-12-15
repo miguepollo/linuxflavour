@@ -17,7 +17,8 @@ frame pointers, and debugfs is not built. NVMe, FUSE, and virtio-fs
 are modules so they stay out of RAM until something opens them.
 Xen guest support, hibernation, 32-bit emulation, kexec, IMA, and the
 LSMs are left out of the image. So are netfilter, hugetlb, io_uring,
-DAX, the IOMMU drivers, and IPsec. The framebuffer is a module. Perf
+DAX, the IOMMU drivers, and IPsec. The framebuffer and its EFI driver are
+built in, so the console works while graphics drivers stay blocked. Perf
 stays, because x86 always selects it.
 """
 
@@ -76,6 +77,10 @@ OVERRIDES = {
     "CONFIG_BPF_STREAM_PARSER": "n",
     "CONFIG_LWTUNNEL_BPF": "n",
     "CONFIG_BPF_EVENTS": "n",
+    "CONFIG_SLUB_CPU_PARTIAL": "n",
+    "CONFIG_EFI_VARS_PSTORE": "n",
+    "CONFIG_ZSWAP": "n",
+    "CONFIG_DETECT_HUNG_TASK": "n",
     "CONFIG_LOCALVERSION": '"-flavour"',
     # Smaller image: -Os, function symbols only, guess unwinder (no ORC tables,
     # no frame-pointer text growth). Guess unwinder requires stack depot off.
@@ -255,12 +260,8 @@ OVERRIDES = {
     "CONFIG_PCIEAER": "n",
     "CONFIG_MEMORY_FAILURE": "n",
     "CONFIG_RAS": "n",
-    # The EFI framebuffer driver exists only when FB is built in. Keep FB
-    # modular so that code stays out of RAM until a console is opened.
-    # efifb itself is then unavailable; DRM's fbdev emulation covers the
-    # screen once its module loads.
-    "CONFIG_FB": "m",
-    "CONFIG_FB_EFI": "n",
+    "CONFIG_FB": "y",
+    "CONFIG_FB_EFI": "y",
     "CONFIG_FRAMEBUFFER_CONSOLE": "y",
     "CONFIG_TCG_TPM": "m",
     "CONFIG_TCG_TIS": "m",

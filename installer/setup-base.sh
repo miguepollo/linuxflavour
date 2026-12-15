@@ -21,10 +21,10 @@ EOF
 mkdir -p /etc/sysctl.d
 cat > /etc/sysctl.d/99-flavour.conf << 'EOF'
 vm.swappiness = 1
-# 1 MiB floor. The scale is the kernel minimum, 0.01% of RAM between watermarks,
-# so MemAvailable is not held back by a multi-megabyte reserve.
-vm.min_free_kbytes = 1024
+vm.min_free_kbytes = 2048
 vm.watermark_scale_factor = 1
+vm.lowmem_reserve_ratio = 0 256 32
+vm.percpu_pagelist_high_fraction = 1048576
 EOF
 
 mkdir -p /etc/systemd/system.conf.d
@@ -61,6 +61,10 @@ denyinterfaces wl*
 nohook hostname
 nohook timesyncd.conf
 EOF
+fi
+
+if ! grep -q -x 'noarp' /etc/dhcpcd.conf; then
+    printf 'noarp\n' >> /etc/dhcpcd.conf
 fi
 
 mkdir -p /etc/systemd/system/dhcpcd.service.d
@@ -129,10 +133,16 @@ systemctl mask \
     sys-kernel-tracing.mount \
     sys-kernel-config.mount \
     sys-fs-fuse-connections.mount \
+    systemd-pstore.service \
+    modprobe@efi_pstore.service \
+    apt-daily.timer \
+    apt-daily-upgrade.timer \
+    dpkg-db-backup.timer \
+    man-db.timer \
     || true
 
 # Drivers that are not part of the idle base. A balloon device must not attach.
-mkdir -p /etc/modprobe.d
+mkdir -p /etc/modprobe.d /usr/lib/modprobe.d
 cat > /etc/modprobe.d/flavour-idle.conf << 'EOF'
 blacklist virtio_balloon
 install virtio_balloon /bin/false
@@ -146,7 +156,22 @@ blacklist parport
 blacklist parport_pc
 blacklist ppdev
 blacklist lp
+blacklist kvm
+blacklist kvm_intel
+blacklist kvm_amd
+blacklist irqbypass
+blacklist iTCO_wdt
+blacklist iTCO_vendor_support
+blacklist intel_cstate
+blacklist intel_powerclamp
+blacklist x86_pkg_temp_thermal
 EOF
+
+printf 'install drm /bin/false\n' > /usr/lib/modprobe.d/flavour-gpu.conf
+printf 'install soundcore /bin/false\ninstall snd /bin/false\n' > /usr/lib/modprobe.d/flavour-audio.conf
+if dpkg-query -W -f='${Status}' xserver-xorg-core 2>/dev/null | grep -q 'install ok installed'; then
+    : > /etc/modprobe.d/flavour-gpu.conf
+fi
 
 # The atomic recipe creates a swap partition. Runtime swap stays off.
 if [ -f /etc/fstab ]; then
@@ -156,7 +181,7 @@ systemctl mask swap.target || true
 
 if [ -f /etc/default/grub ]; then
     # Keep this in sync with IDLE_KERNEL_ARGS in vm/reference.env and preseed.cfg.
-    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200 mitigations=off transparent_hugepage=never psi=0 nmi_watchdog=0 debugfs=off swiotlb=512 cgroup_disable=cpu,cpuacct,io,blkio,devices,pids,perf_event,hugetlb,rdma,misc,net_cls,net_prio,cpuset,memory"/' /etc/default/grub
+    sed -i 's/^GRUB_CMDLINE_LINUX=.*/GRUB_CMDLINE_LINUX="console=tty0 console=ttyS0,115200 mitigations=off transparent_hugepage=never psi=0 nmi_watchdog=0 debugfs=off swiotlb=512 cgroup_disable=cpu,cpuacct,io,blkio,devices,pids,perf_event,hugetlb,rdma,misc,net_cls,net_prio,cpuset,memory thash_entries=4096 uhash_entries=256 audit=0"/' /etc/default/grub
     sed -i 's/^GRUB_TIMEOUT=.*/GRUB_TIMEOUT=1/' /etc/default/grub
     if ! grep -q '^GRUB_DISABLE_OS_PROBER=' /etc/default/grub; then
         printf 'GRUB_DISABLE_OS_PROBER=true\n' >> /etc/default/grub
@@ -176,6 +201,10 @@ if [ -f /etc/default/grub ]; then
         sed -i "s|^GRUB_DEFAULT=.*|GRUB_DEFAULT=\"Advanced options for Debian GNU/Linux>Debian GNU/Linux, with Linux ${default}\"|" /etc/default/grub
     fi
     update-grub
+fi
+
+if command -v update-initramfs > /dev/null; then
+    update-initramfs -u -k all
 fi
 
 # The product console is tty1. Mask the extra virtual terminals.

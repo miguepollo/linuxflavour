@@ -8,13 +8,29 @@ import statistics
 import sys
 from pathlib import Path
 
+TABLES = (
+    ("slab", "Largest slab caches", 15),
+    ("vmalloc", "Largest vmalloc users", 15),
+    ("modules", "Loaded modules", None),
+)
+
 
 def parse_sample(path: Path) -> dict:
     fields: dict[str, str] = {}
     processes: list[tuple[int, int, int, str]] = []
     services: list[str] = []
+    tables: dict[str, list[tuple[str, int]]] = {}
+    section = ""
     for line in path.read_text().splitlines():
-        if line.startswith("---") or not line.strip():
+        if line.startswith("---"):
+            section = line.strip("-")
+            continue
+        if not line.strip():
+            continue
+        if section in {key for key, _title, _limit in TABLES}:
+            name, _sep, kib = line.rpartition(" ")
+            if name and kib.isdigit():
+                tables.setdefault(section, []).append((name, int(kib)))
             continue
         if "=" in line and not line[0].isdigit():
             key, value = line.split("=", 1)
@@ -33,6 +49,7 @@ def parse_sample(path: Path) -> dict:
         "fields": fields,
         "processes": processes,
         "services": services,
+        "tables": tables,
     }
 
 
@@ -91,6 +108,7 @@ def main() -> None:
         ("percpu_kb", "Percpu"),
         ("vmalloc_used_kb", "VmallocUsed"),
         ("anon_pages_kb", "AnonPages"),
+        ("pcp_free_kb", "Per-CPU free lists"),
     )
     if any(key in fields for key, _label in breakdown):
         lines.append("")
@@ -104,6 +122,16 @@ def main() -> None:
             lines.append(f"  min_free_kbytes: {fields['min_free_kbytes']}")
         if "modules_loaded" in fields:
             lines.append(f"  modules loaded: {fields['modules_loaded']}")
+        if "kthreads" in fields:
+            lines.append(f"  kernel threads: {fields['kthreads']}")
+    for key, title, limit in TABLES:
+        rows = closest["tables"].get(key)
+        if not rows:
+            continue
+        lines.append("")
+        lines.append(f"{title} on that boot (KiB):")
+        for name, kib in rows[:limit]:
+            lines.append(f"  {kib:8d}  {name}")
     lines.append("")
     lines.append("Running services on that boot:")
     for service in closest["services"]:
@@ -125,6 +153,7 @@ def main() -> None:
             for pid, pss, rss, name in top
         ],
         "services": closest["services"],
+        "tables": closest["tables"],
     }
     output.with_suffix(".json").write_text(json.dumps(payload, indent=2) + "\n")
     print("\n".join(lines))
