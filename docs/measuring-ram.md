@@ -41,4 +41,8 @@ Part of `MemTotal - MemAvailable` is not memory in use. The kernel subtracts its
 - GPU and sound drivers do not load in the base. The `logind` module allows GPU drivers and the `audio` module allows sound drivers, from the next boot. Install profiles with X allow GPU drivers from the start. The console uses the firmware framebuffer or VGA text mode.
 - pstore, the apt and man-db timers, and the debugfs and tracefs mounts are masked.
 
+Measured on 16 December 2026 with all of the above and the trimmed kernel: median 28.5 MiB, down from 64.3 (`results/phase1-reserves-trim.txt`). About 16 MiB of the drop is reserves and watermark terms (23.9 to 7.9 MiB). That memory was not in use before; the kernel no longer holds it back. The rest is vmalloc (11.5 to 2.3 MiB), unreclaimable slab (11.4 to 7.7), and kernel memory with no counter, per-CPU lists included (10.7 to 4.0).
+
 The sample also records the per-CPU free lists, the kernel thread count, the largest slab caches, the largest vmalloc users, and every loaded module with its size. The summary prints them for the boot closest to the median.
+
+The flavour kernel has no `/proc/slabinfo` (`CONFIG_SLUB_DEBUG=n`), so the slab table stays empty. Without `CONFIG_KALLSYMS`, vmalloc callers are raw addresses. Resolve them against the build's `System.map`: KASLR moves the kernel in 2 MiB steps, and only one step puts every address inside a sensible function. On 16 December the two large entries were thread stacks (`kernel_clone`, 1.1 MiB, also counted in `KernelStack`) and module memory (`load_module`, 1.0 MiB).

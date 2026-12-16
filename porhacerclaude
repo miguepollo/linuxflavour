@@ -3,7 +3,43 @@
 Rebasado sobre el PR #1 de origin (6 dic). Se quedó min_free_kbytes=2048 (el PR tenía 1024) y vuelve efifb
 (FB=y, FB_EFI=y), porque el PR dejaba FB como módulo y, con DRM bloqueado, no habría consola en UEFI.
 
-Estado: aplicados 1, 2, 3, 4, 5 y 7 (sysctl agresivo: lowmem DMA=0, watermark_scale_factor=1; GPU y sonido bloqueados hasta logind/audio). 6 (noarp) aplicado. Falta compilar y medir.
+Estado: aplicados 1, 2, 3, 4, 5 y 7 (sysctl agresivo: lowmem DMA=0, watermark_scale_factor=1; GPU y sonido bloqueados hasta logind/audio). 6 (noarp) aplicado. Medido el 16 dic: 28.5 MiB (ver abajo).
+
+## Medida del 16 dic (results/phase1-reserves-trim.txt)
+
+Mediana 28.5 MiB (28.5-28.9), objetivo cumplido. Desglose del arranque mediano con la misma fórmula:
+
+| Parte | 30 oct | Estimado | 16 dic |
+|---|---|---|---|
+| Reservas y términos de MemAvailable | 23.9 | ~7.6 | 7.9 |
+| vmalloc (pilas, módulos, seccomp) | 11.5 | ~5.3 | 2.3 |
+| Slab no recuperable | 11.4 | ~9.3 | 7.7 |
+| Sin contador (incl. listas PCP 1.8) | 10.7 | ~6.4 | 4.0 |
+| AnonPages | 5.5 | ~5.3 | 5.4 |
+| PageTables + Percpu | 1.2 | ~1.1 | 1.2 |
+
+Lo que baja por debajo de la estimación (~6.5 MiB) es sobre todo el PR #1, que la estimación no incluía.
+
+Arreglado al medir:
+- preseed: `debconf-set ... </dev/null` en partman/early_command dejaba el instalador parado en un diálogo
+  (la respuesta de debconf se queda en la tubería del padre). Quitado el redirect.
+- flavour-sample.sh: `printf '---slab---\n'` falla en dash (lo toma por opción) y no salía ningún marcador,
+  así que el informe no tenía tablas. Ahora `printf '%s\n' '---slab---'`. La VM de hoy aún tiene el viejo.
+- El script de continue.md para meter el kernel en la VM cogía la línea de comentario del fstab
+  (`# / was on ...`) como raíz. Hay que saltar las líneas que empiezan por #.
+
+Choques entre el PR #1 y el sample:
+- Sin /proc/slabinfo (SLUB_DEBUG=n): la tabla de slab sale vacía.
+- Sin KALLSYMS: vmalloc sale con direcciones. Resueltas con System.map (desplazamiento KASLR 0x11800000 en el
+  arranque mediano): kernel_clone 1088 KiB (pilas), load_module 1072 (módulos), bpf_prog_alloc 132 (seccomp),
+  pcpu_create_chunk 76, n_tty_open 16.
+
+Candidatos para la ronda 3:
+- cfg80211 + rfkill (336 KiB) cargados en una VM sin wifi. Averiguar quién los carga.
+- 8021q, garp, mrp, stp, llc (~80 KiB): VLAN cargada en reposo. Averiguar quién la pide.
+- getty-static.service falla en cada arranque (getty en tty2-6 si no hay dbus ni logind).
+- Slab no recuperable (7.7 MiB) es ahora lo más grande, y sin slabinfo no se ve por dentro.
+- Reservas (7.9 MiB): min_free_kbytes 2048 + watermarks + lowmem + término de page cache.
 
 ## De dónde salen los 64.3 MiB (results/phase1-idle-trim.txt)
 
