@@ -50,8 +50,11 @@ cmdline=$(cat /proc/cmdline)
     printf 'cmdline=%s\n' "$cmdline"
     printf 'min_free_kbytes=%s\n' "$(cat /proc/sys/vm/min_free_kbytes 2>/dev/null || echo unknown)"
     printf 'modules_loaded=%s\n' "$(lsmod | awk 'END { print NR - 1 }')"
+    printf 'kthreads=%s\n' "$(grep -l '^PPid:[[:space:]]*2$' /proc/[0-9]*/status 2>/dev/null | wc -l)"
     printf '%s\n' "$mem"
-    printf '---processes---\n'
+    printf 'pcp_free_kb=%s\n' "$(awk '$1 == "count:" { n += $2 } END { print n * 4 }' /proc/zoneinfo)"
+    printf 'pcp_high_kb=%s\n' "$(awk '$1 == "high:" { n += $2 } END { print n * 4 }' /proc/zoneinfo)"
+    printf '%s\n' '---processes---'
     for status in /proc/[0-9]*/status; do
         dir=${status%/status}
         pid=${dir#/proc/}
@@ -70,9 +73,22 @@ cmdline=$(cat /proc/cmdline)
         fi
         printf '%s %s %s %s\n' "$pid" "$pss" "$rss" "$name"
     done | sort -k2,2nr
-    printf '---services---\n'
+    printf '%s\n' '---services---'
     systemctl list-units --type=service --state=running --no-pager --no-legend --plain 2>/dev/null || true
-    printf '---end---\n'
+    printf '%s\n' '---slab---'
+    awk 'NR > 2 { printf "%s %d\n", $1, $15 * $6 * 4 }' /proc/slabinfo | sort -k2,2nr | head -n 20
+    printf '%s\n' '---vmalloc---'
+    awk '/ pages=/ {
+        n = 0
+        for (i = 1; i <= NF; i++) if ($i ~ /^pages=/) n = substr($i, 7)
+        c = $3
+        sub(/\+.*/, "", c)
+        kb[c] += n * 4
+    }
+    END { for (c in kb) printf "%s %d\n", c, kb[c] }' /proc/vmallocinfo | sort -k2,2nr | head -n 20
+    printf '%s\n' '---modules---'
+    lsmod | awk 'NR > 1 { printf "%s %d\n", $1, $2 / 1024 }' | sort -k2,2nr
+    printf '%s\n' '---end---'
 } > /run/flavour-sample.txt
 
 cp /run/flavour-sample.txt /var/lib/flavour/last-sample.txt

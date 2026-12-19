@@ -1,0 +1,140 @@
+# Por hacer (Claude): bajar la RAM del kernel y del SO
+
+Rebasado sobre el PR #1 de origin (6 dic). Se quedó min_free_kbytes=2048 (el PR tenía 1024) y vuelve efifb
+(FB=y, FB_EFI=y), porque el PR dejaba FB como módulo y, con DRM bloqueado, no habría consola en UEFI.
+
+Estado: aplicados 1, 2, 3, 4, 5 y 7 (sysctl agresivo: lowmem DMA=0, watermark_scale_factor=1; GPU y sonido bloqueados hasta logind/audio). 6 (noarp) aplicado. Medido el 16 dic: 28.5 MiB (ver abajo).
+
+## Medida del 16 dic (results/phase1-reserves-trim.txt)
+
+Mediana 28.5 MiB (28.5-28.9), objetivo cumplido. Desglose del arranque mediano con la misma fórmula:
+
+| Parte | 30 oct | Estimado | 16 dic |
+|---|---|---|---|
+| Reservas y términos de MemAvailable | 23.9 | ~7.6 | 7.9 |
+| vmalloc (pilas, módulos, seccomp) | 11.5 | ~5.3 | 2.3 |
+| Slab no recuperable | 11.4 | ~9.3 | 7.7 |
+| Sin contador (incl. listas PCP 1.8) | 10.7 | ~6.4 | 4.0 |
+| AnonPages | 5.5 | ~5.3 | 5.4 |
+| PageTables + Percpu | 1.2 | ~1.1 | 1.2 |
+
+Lo que baja por debajo de la estimación (~6.5 MiB) es sobre todo el PR #1, que la estimación no incluía.
+
+Arreglado al medir:
+- preseed: `debconf-set ... </dev/null` en partman/early_command dejaba el instalador parado en un diálogo
+  (la respuesta de debconf se queda en la tubería del padre). Quitado el redirect.
+- flavour-sample.sh: `printf '---slab---\n'` falla en dash (lo toma por opción) y no salía ningún marcador,
+  así que el informe no tenía tablas. Ahora `printf '%s\n' '---slab---'`. La VM de hoy aún tiene el viejo.
+- El script de continue.md para meter el kernel en la VM cogía la línea de comentario del fstab
+  (`# / was on ...`) como raíz. Hay que saltar las líneas que empiezan por #.
+
+Choques entre el PR #1 y el sample:
+- Sin /proc/slabinfo (SLUB_DEBUG=n): la tabla de slab sale vacía.
+- Sin KALLSYMS: vmalloc sale con direcciones. Resueltas con System.map (desplazamiento KASLR 0x11800000 en el
+  arranque mediano): kernel_clone 1088 KiB (pilas), load_module 1072 (módulos), bpf_prog_alloc 132 (seccomp),
+  pcpu_create_chunk 76, n_tty_open 16.
+
+Candidatos para la ronda 3:
+- cfg80211 + rfkill (336 KiB) cargados en una VM sin wifi. Averiguar quién los carga.
+- 8021q, garp, mrp, stp, llc (~80 KiB): VLAN cargada en reposo. Averiguar quién la pide.
+- getty-static.service falla en cada arranque (getty en tty2-6 si no hay dbus ni logind).
+- Slab no recuperable (7.7 MiB) es ahora lo más grande, y sin slabinfo no se ve por dentro.
+- Reservas (7.9 MiB): min_free_kbytes 2048 + watermarks + lowmem + término de page cache.
+
+## De dónde salen los 64.3 MiB (results/phase1-idle-trim.txt)
+
+Fórmula comprobada en mm/show_mem.c (6.12.107):
+used = MemTotal - MemFree + totalreserve - pagecache + min(pagecache/2, wmark_low)
+       - SReclaimable + min(SReclaimable/2, wmark_low)
+
+Estimación en la VM de referencia (2 GiB, todo en ZONE_DMA32, min_free_kbytes=4096):
+- Reservas del kernel (no es memoria usada, es memoria que no se presta): ~21 MiB
+  - lowmem_reserve de ZONE_DMA (ratio 256): ~7.6 MiB
+  - high watermark de DMA32 (watermark_scale_factor=10): ~7.8 MiB
+  - término min(pagecache/2, wmark_low): ~5.9 MiB
+- VmallocUsed 11.5 MiB: módulos (58 cargados) + buffer fbdev de bochs (~3 MiB)
+- SUnreclaim 11.4 MiB, SReclaimable/2 ~2.3 MiB
+- AnonPages 5.5 MiB, KernelStack 1.4, PageTables 0.7, Percpu 0.5
+- Resto (~8 MiB): asignaciones del kernel sin contador (hash TCP, buffers RX de virtio-net, ftrace...)
+
+## Cambios propuestos, por impacto
+
+### 1. sysctl de watermarks (installer/setup-base.sh, 99-flavour.conf) — el más grande
+- vm.lowmem_reserve_ratio: poner a 0 el de ZONE_DMA (primer valor), dejar DMA32 y Normal por defecto
+  -> ~7.6 MiB en la VM, hasta ~16 MiB en hardware real.
+- vm.watermark_scale_factor: 10 -> 1 (o 5). ~2-3 MiB.
+- vm.min_free_kbytes: mantener 4096 (el wifi hace asignaciones atómicas de orden >0; bajarlo es arriesgado).
+  Superado: el usuario eligió 2048 (ronda 2).
+- DECISIÓN PENDIENTE DEL USUARIO: valores concretos. Es memoria real que pasa a estar disponible para apps,
+  pero también parte es "contable". Explicarlo así en planning-flavour.md.
+
+### 2. Kernel (scripts/trim-kernel-config.py, OVERRIDES)
+Valores comprobados en linux-config-6.12_6.12.117-1 (cloud y generic):
+- CONFIG_FTRACE=n (FUNCTION_TRACER, DYNAMIC_FTRACE: ~0.7 MiB de registros dyn_ftrace + campos de eventos en slab
+  + kthreads de TASKS_RCU). Debian lo tiene a y.
+- CONFIG_SLUB_CPU_PARTIAL=n (y en Debian). Menos slabs parciales por CPU.
+- CONFIG_SLUB_DEBUG: comprobar si quitarlo elimina /sys/kernel/slab. OJO: SLAB_SUPPORTS_SYSFS depende de
+  CONFIG_SYSFS && !CONFIG_SLUB_TINY, no de SLUB_DEBUG. Quitar SLUB_DEBUG solo ahorra código. Revisar antes.
+- CONFIG_EFI_VARS_PSTORE=n (m en Debian; systemd-pstore lo carga siempre en UEFI).
+- CONFIG_KSM=n (hilo ksmd + caches).
+- CONFIG_KALLSYMS_ALL=n (imagen más pequeña; no mueve la métrica, sí RAM real).
+- Ya comprobado que NO hace falta: RANDOM_KMALLOC_CACHES ya es n; KFENCE tiene SAMPLE_INTERVAL=0 (no reserva pool).
+- No tocar: LSM (seguridad), ZONE_DMA (mejor por sysctl), hacer built-in drivers de virtio (sería maquillar la VM).
+
+### 3. Línea de comandos del kernel (setup-base.sh, GRUB_CMDLINE_LINUX; vale para los dos kernels)
+- debugfs=off (las entradas de debugfs fijan dentries/inodes) y enmascarar sys-kernel-debug.mount.
+- thash_entries=4096 uhash_entries=256 (las tablas TCP/UDP salen del buddy y escalan con la RAM; ~1 MiB en la VM, más en HW real).
+- Opcional, solo RAM real (no la métrica): dhash_entries / ihash_entries más pequeños.
+
+### 4. Módulos que no hacen falta en reposo (/etc/modprobe.d/flavour-idle.conf, blacklist)
+- kvm, kvm_intel, kvm_amd, irqbypass (~2 MiB; se cargan solos por modalias de CPU). Documentar `modprobe kvm_intel`.
+- pcspkr, iTCO_wdt, iTCO_vendor_support, intel_rapl_msr, intel_rapl_common, intel_cstate, intel_uncore,
+  intel_powerclamp, x86_pkg_temp_thermal.
+- NO bloquear crypto (aesni etc.): LUKS es opcional en el instalador y sin aesni va muy lento.
+- Medir lsmod en la VM para tener la lista real de los 58 (flavour-sample.sh solo guarda el número: añadir
+  los nombres al sample).
+
+### 5. systemd (setup-base.sh)
+- Enmascarar systemd-pstore.service y modprobe@efi_pstore.service.
+- Enmascarar apt-daily.timer, apt-daily-upgrade.timer, dpkg-db-backup.timer (picos de RAM sin que el usuario pida nada).
+- Ya comprobado en systemd v257: fuse y configfs NO se cargan en el arranque (solo After=), no hace falta tocarlos.
+  kmod-setup carga siempre autofs4, qemu_fw_cfg (solo en QEMU), dmi-sysfs (built-in), virtio_rng/console.
+
+### 6. dhcpcd (sin cambiar la decisión cerrada de usar dhcpcd)
+- Probar `noarp` en dhcpcd.conf: quita el proceso de ARP por interfaz (~0.3-0.5 MiB). Verificar que la TUI
+  (internal/netcfg) no depende de ese proceso.
+
+### 7. Pendiente de decidir (cambio de producto, preguntar)
+- DRM/fbdev: en la VM de medida hay VGA std -> bochs + drm + shadow buffer fbdev (~3 MiB + módulos).
+  En HW real i915 usa ~8 MiB (1080p) o ~33 MiB (4K) para el fbdev. Para el perfil headless se podría
+  bloquear los drivers de GPU y quedarse con efifb (FB_EFI=y, SYSFB_SIMPLEFB=n, no gasta RAM).
+  El módulo x11 tendría que deshacer el bloqueo (truco: fichero en /usr/lib/modprobe.d y el módulo escribe
+  uno vacío con el mismo nombre en /etc/modprobe.d). Requiere reinicio al activar X11.
+- Sonido igual: snd_hda_* se carga aunque el módulo audio esté apagado. Mismo truco, pero activar audio
+  necesitaría reinicio o modprobe, porque udev está parado.
+
+## Cómo seguir
+1. Usuario decide los valores del punto 1.
+2. Aplicar 1, 2, 3, 4, 5 (y 6 si netcfg no se rompe).
+3. Validar config: make olddefconfig + trim-kernel-config.py --check con build-flavour-kernel.sh.
+   Fuentes y configs Debian estaban en /tmp/claude-1000/s/552669797044/scratchpad (puede haberse borrado):
+   linux-6.12.107 de cdn.kernel.org y linux-config-6.12_6.12.117-1_amd64.deb de deb.debian.org.
+4. Montar el harness (bootstrap-host-tools.py, prepare-installer.sh, install-reference-vm.sh), compilar el
+   kernel y medir con measure-headless.sh. Comparar con 64.3 MiB.
+5. Actualizar planning-flavour.md y docs/measuring-ram.md explicando qué parte de la bajada son reservas.
+
+## Ronda 2 (aplicada, sin medir)
+- vm.percpu_pagelist_high_fraction=1048576: las listas PCP no cuentan en MemFree y por defecto cada CPU guarda
+  hasta wmark_low/ncpus (~2.5 MiB por CPU en la VM). Con el suelo (batch*4 = 252 páginas) se ganan hasta ~3 MiB.
+- cmdline: audit=0, transparent_hugepage=never.
+- Kernel: KPROBES, ZSWAP, DETECT_HUNG_TASK, BLK_DEV_THROTTLING = n.
+- El sample guarda PCP, kthreads, top slab, top vmalloc y módulos con tamaño. Usarlo para la ronda 3
+  (SUnreclaim 11.4 MiB y VmallocUsed son los grandes desconocidos).
+
+- vm.min_free_kbytes 4096 -> 2048 (decidido por el usuario): ~5.5 MiB de reservas y wmark_low, más el
+  techo de las listas PCP si se quitara percpu_pagelist_high_fraction. 1024 descartado.
+
+## Pendiente de decidir (usuario)
+- dhcpcd sin privsep (sin usuario dhcpcd, dhcpcd sigue en un solo proceso): ~1 MiB. Coste: parsea DHCP como
+  root sin sandbox, y sysusers/postinst pueden recrear el usuario. No recomendado.
+- No recomendado: SLUB_TINY, ipv6.disable=1, cambiar systemd, drop_caches tras arrancar (cosmético).
